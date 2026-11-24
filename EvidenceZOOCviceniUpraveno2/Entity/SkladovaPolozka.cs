@@ -20,7 +20,7 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         public string Nazev
         {
             get => _nazev;
-            internal set => _nazev = TitleCase.ToTitleCase(value); // Převedení prvních písmen na velká[cite: 15]
+            internal set => _nazev = TitleCase.ToTitleCase(value); // Převedení prvních písmen na velká
         }
 
         /// <summary> Katedorie skladové položky (např. Krmivo, Léky). </summary>
