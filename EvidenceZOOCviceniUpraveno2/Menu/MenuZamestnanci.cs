@@ -15,14 +15,14 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
         {
             VypisyDoKonzole.VypisHlavickuMenu("MENU ZAMĚSTNANCI");
             VypisyDoKonzole.VypisTeloMenu(
-            "t1. Přidat zaměstnance",
-            "t2. Vypsat zaměstnance",
-            "t3. Smazat zaměstnance",
-            "t4. Upravit zaměstnance",
-            "t5. Vyhledat zaměstnance",
-            "t6. Nastavení číslování zaměstnanců",
-            "t7. Děti a partner",
-            "tn. Návrat do hlavního menu"
+            "1. Přidat zaměstnance",
+            "2. Vypsat zaměstnance",
+            "3. Smazat zaměstnance",
+            "4. Upravit zaměstnance",
+            "5. Vyhledat zaměstnance",
+            "6. Nastavení číslování zaměstnanců",
+            "7. Děti a partner",
+            "n. Návrat do hlavního menu"
             );
 
             VypisyDoKonzole.VypisVyzvuKZadani();
@@ -70,12 +70,12 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
         {
             VypisyDoKonzole.VypisHlavickuMenu("DĚTI A PARTNER");
             VypisyDoKonzole.VypisTeloMenu(
-            "t1. Přidat dítě",
-            "t2. Upravit dítě",
-            "t3. Uložit / upravit partnera",
-            "t4. Odebrat dítě",
-            "t5. Odebrat partnera",
-            "tn. Návrat zpět"
+            "1. Přidat dítě",
+            "2. Upravit dítě",
+            "3. Uložit / upravit partnera",
+            "4. Odebrat dítě",
+            "5. Odebrat partnera",
+            "n. Návrat zpět"
             );
 
             VypisyDoKonzole.VypisVyzvuKZadani();
