@@ -30,7 +30,7 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         /// <summary> Vrátí textový popis transakce s určením směru pohybu. </summary>
         public string Popis()
         {
-            // Převod enum typu pohybu na uživatelsky přívětivý text[cite: 16]
+            // Převod enum typu pohybu na uživatelsky přívětivý text
             string typText = TypPohybu == SkladovyTypPohybu.Naskladneni ? "Naskladnění" : "Vyskladnění";
             return $"{typText}: {NazevPolozky} ({Mnozstvi:0.##})";
         }
