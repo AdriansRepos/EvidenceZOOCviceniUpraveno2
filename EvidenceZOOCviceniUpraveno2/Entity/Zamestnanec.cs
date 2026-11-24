@@ -152,7 +152,7 @@ namespace EvidenceZOOCviceniUpraveno2.Data
         /// <summary> Úprava PSČ na jednotný tvar 5 číslic s mezerou uprostřed. </summary>
         private static string NormalizujPsc(string vstup)
         {
-            // Extrakce pouze číselných znaků ze vstupu[cite: 18]
+            // Extrakce pouze číselných znaků ze vstupu
             string cisliceJen = new([.. vstup.Where(char.IsDigit)]);
 
             // Vloží mezeru za 3. číslici, pokud řetězec obsahuje standardních 5 čísel
