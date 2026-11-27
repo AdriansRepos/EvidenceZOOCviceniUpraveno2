@@ -87,11 +87,14 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
             }
         }
 
-        /// <summary> Uloží aktuální seznam zaměstnanců na disk. </summary>
+        /// <summary>
+        /// Uloží aktuální seznam zaměstnanců na disk.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void Uloz()
         {
-            SouborovyPomocnik.UlozDoSouboru(Zamestnanci, OptionsIndented,
-                SouborZamestnanci, ZalohaZamestnanci, "zaměstnanců");
+            string json = JsonSerializer.Serialize(Zamestnanci, OptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborZamestnanci, ZalohaZamestnanci, json);
         }
 
         /// <summary> Uloží stav číselné řady zaměstnanců. </summary>
