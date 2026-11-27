@@ -57,18 +57,24 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 "historie skladu");
         }
 
-        /// <summary> Uloží stav skladu na disk. </summary>
+        /// <summary>
+        /// Uloží stav skladu na disk.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozSklad()
         {
-            SouborovyPomocnik.UlozDoSouboru(Sklad, SkladOptionsIndented,
-                SouborSkladu, ZalohaSkladu, "skladu");
+            string json = JsonSerializer.Serialize(Sklad, SkladOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborSkladu, ZalohaSkladu, json);
         }
 
-        /// <summary> Uloží historii skladových pohybů na disk. </summary>
+        /// <summary>
+        /// Uloží historii skladových pohybů na disk.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozHistorii()
         {
-            SouborovyPomocnik.UlozDoSouboru(SkladovaHistorie, HistorieOptionsIndented,
-                SouborHistorie, ZalohaHistorie, "historie skladu");
+            string json = JsonSerializer.Serialize(SkladovaHistorie, HistorieOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborHistorie, ZalohaHistorie, json);
         }
 
         /// <summary>
