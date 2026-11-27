@@ -21,7 +21,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Zadá nového zaměstnance a vytvoří mu osobní složku.
         /// </summary>
-        public void Pridat(ZamestnanecVytvoreniDto dto)
+        /// <returns>True, pokud byl zaměstnanec úspěšně přidán a uložen; jinak false.</returns>
+        public bool Pridat(ZamestnanecVytvoreniDto dto)
         {
             string osobniCislo = zoo.Zamestnanci.CisloKonfigurace.DalsiCislo();
             zoo.Zamestnanci.UlozCisloKonfiguraci();
@@ -60,6 +61,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                     "Zaměstnanci", TypAkce.Pridano, $"{novy.Jmeno} {novy.Prijmeni} ({novy.OsobniCislo})",
                     novaHodnota: $"mzda {novy.Mzda} Kč"));
             }
+
+            return uspech;
         }
 
         /// <summary>
