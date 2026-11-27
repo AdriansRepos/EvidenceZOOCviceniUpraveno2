@@ -122,8 +122,10 @@ internal static class ZamestnanciKonzole
                 CisloDokladu = cisloDokladu
             };
 
-            spravceZamestnancu.Pridat(dto);
-            VypisyDoKonzole.VypisUspech("Zaměstnanec byl přidán.");
+            if (spravceZamestnancu.Pridat(dto))
+                VypisyDoKonzole.VypisUspech("Zaměstnanec byl úspěšně přidán.");
+            else
+                VypisyDoKonzole.VypisVarovani("Zaměstnance se nepodařilo přidat.");
         }
         catch (Exception ex)
         {
