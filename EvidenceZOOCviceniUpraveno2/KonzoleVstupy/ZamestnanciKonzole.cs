@@ -1,4 +1,5 @@
 ﻿using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.Data;
 using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 using EvidenceZOOCviceniUpraveno2.Logika;
@@ -83,7 +84,7 @@ internal static class ZamestnanciKonzole
                 string.Empty,
                 "e-mail",
                 v => v,
-                s => PovinnyText(s, "e-mail"),
+                s => PlatnyEmail(s),
                 jeNove: true);
 
             RodinnyStav rodinnyStav = VyberEnum<RodinnyStav>("Rodinný stav");
@@ -260,7 +261,7 @@ internal static class ZamestnanciKonzole
                 vybrany.Email,
                 "e-mail",
                 v => v,
-                s => PovinnyText(s, "e-mail"));
+                s => PlatnyEmail(s));
 
             RodinnyStav rodinnyStav = VyberEnum<RodinnyStav>(
                 $"Rodinný stav (aktuálně: {PopiskyHelper.ZiskejPopisek(vybrany.RodinnyStav)})");
@@ -340,6 +341,16 @@ internal static class ZamestnanciKonzole
             throw new ArgumentException($"Zadejte platné pole: {nazevPole}.");
 
         return vstup.Trim();
+    }
+
+    private static string PlatnyEmail(string vstup)
+    {
+        string email = PovinnyText(vstup, "e-mail");
+
+        if (!Zamestnanec.JePlatnyEmail(email))
+            throw new FormatException("E-mail nemá platný formát (očekává se např. jmeno@domena.cz).");
+
+        return email;
     }
 
     private static TEnum VyberEnum<TEnum>(string nadpis) where TEnum : struct, Enum
