@@ -94,11 +94,14 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
             }
         }
 
-        /// <summary> Uloží seznam pokladních pohybů do souboru se současným zálohováním. </summary>
+        /// <summary>
+        /// Uloží seznam pokladních pohybů do souboru se současným zálohováním.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozPokladnu()
         {
-            SouborovyPomocnik.UlozDoSouboru(PokladniPohyby, OptionsIndented,
-                SouborPokladny, ZalohaPokladny, "pokladny");
+            string json = JsonSerializer.Serialize(PokladniPohyby, OptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborPokladny, ZalohaPokladny, json);
         }
 
         /// <summary> Uloží aktuální ceník do souboru a vytvoří jeho záložní kopii. </summary>
