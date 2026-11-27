@@ -50,8 +50,10 @@ internal static class ZvirataKonzole
                 DatumPrijetiZJineZoo = datumPrijetiZJineZoo
             };
 
-            spravceZvirat.Pridat(dto);
-            VypisyDoKonzole.VypisUspech("Zvíře bylo úspěšně přidáno.");
+            if (spravceZvirat.Pridat(dto))
+                VypisyDoKonzole.VypisUspech("Zvíře bylo úspěšně přidáno.");
+            else
+                VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo přidat.");
         }
         catch (Exception ex)
         {
