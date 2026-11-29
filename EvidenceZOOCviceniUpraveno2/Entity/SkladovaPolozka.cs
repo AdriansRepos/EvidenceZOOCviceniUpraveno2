@@ -65,11 +65,5 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         {
             return $"{Nazev,-20} {Kategorie,-25} {Mnozstvi,8:0.##} {Jednotka,-8}";
         }
-        
-        /// <summary> Vrací formátovaný řetězec položky pro konzolový výpis. </summary>
-        public string VypisPolozku()
-        {
-            return ToString();
-        }
     }
 }

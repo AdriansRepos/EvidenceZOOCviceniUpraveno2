@@ -40,11 +40,5 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         {
             return $"{DatumCas,-20:g} {TypPohybu} – {NazevPolozky}: {Mnozstvi:0.##}";
         }
-        
-        /// <summary> Pomocná metoda pro získání textového výstupu pohybu. </summary>
-        public string VypisPohyb()
-        {
-            return ToString();
-        }
     }
 }
