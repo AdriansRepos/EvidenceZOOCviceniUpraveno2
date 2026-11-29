@@ -68,7 +68,15 @@ internal static class PokladnaKonzole
             var prodej = spravcePokladny.ProdatVstupenku(dto);
 
             if (prodej != null)
+            {
                 VypisyDoKonzole.VypisUspech($"Prodáno. Celková částka: {prodej.Castka:0.##} Kč");
+
+                Console.WriteLine("Čísla vstupenek:");
+                foreach (string cislo in prodej.CislaVstupenek)
+                {
+                    Console.WriteLine($"  {cislo}");
+                }
+            }
             else
                 VypisyDoKonzole.VypisVarovani("Vstupenku se nepodařilo prodat.");
         }
@@ -82,20 +90,12 @@ internal static class PokladnaKonzole
     {
         Console.WriteLine("STORNO VSTUPENKY");
 
-        var prodeje = spravcePokladny.ZiskejProdejeProStorno();
-        if (prodeje.Count == 0)
-        {
-            VypisyDoKonzole.VypisInformaci("Žádné prodeje ke stornování.");
-            return;
-        }
-
-        var vybrany = SelectHelp.VybratPolozku(prodeje, p => p.PopisPohybu, "prodeje ke stornování");
-        if (vybrany == null)
-            return;
-
         try
         {
-            var storno = spravcePokladny.StornovatVstupenku(vybrany);
+            string cisloVstupenky = UpravaVstupu.ZeptejSeAUprav(
+                "", "číslo vstupenky", v => v, s => s.Trim(), jeNove: true);
+
+            var storno = spravcePokladny.StornovatVstupenku(cisloVstupenky);
 
             if (storno != null)
                 VypisyDoKonzole.VypisInformaci($"Stornováno: {storno.PopisPohybu}");
