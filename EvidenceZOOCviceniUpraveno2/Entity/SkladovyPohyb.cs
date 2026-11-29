@@ -8,9 +8,13 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
     /// nebo vyskladnění položky) včetně data a množství.
     /// </summary>
     [method: JsonConstructor]
-    class SkladovyPohyb(string nazevPolozky, SkladovyTypPohybu typPohybu,
+    class SkladovyPohyb(string cisloPolozky, string nazevPolozky, SkladovyTypPohybu typPohybu,
         double mnozstvi, DateTime datumCas) : IPohyb
     {
+        /// <summary> Unikátní číslo položky, které se pohyb týká. </summary>
+        [JsonPropertyName("cisloPolozky")]
+        public string CisloPolozky { get; internal set; } = cisloPolozky;
+
         /// <summary> Název položky, které se pohyb týká. </summary>
         [JsonPropertyName("nazevPolozky")]
         public string NazevPolozky { get; internal set; } = nazevPolozky;
@@ -32,7 +36,7 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         {
             // Převod enum typu pohybu na uživatelsky přívětivý text
             string typText = TypPohybu == SkladovyTypPohybu.Naskladneni ? "Naskladnění" : "Vyskladnění";
-            return $"{typText}: {NazevPolozky} ({Mnozstvi:0.##})";
+            return $"{typText}: {CisloPolozky} {NazevPolozky} ({Mnozstvi:0.##})";
         }
 
         /// <summary> Vrátí časově orazítkovaný záznam pohybu. </summary>
