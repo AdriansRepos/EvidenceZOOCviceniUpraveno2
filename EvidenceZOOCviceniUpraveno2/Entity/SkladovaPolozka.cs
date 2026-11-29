@@ -13,6 +13,10 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
     {
         private string _nazev = string.Empty;
 
+        /// <summary> Unikátní číslo položky ve skladu. </summary>
+        [JsonPropertyName("cislo")]
+        public string Cislo { get; internal set; } = string.Empty;
+
         /// <summary>
         /// Název položky s automatickým převodem na TitleCase.
         /// </summary>
@@ -50,9 +54,10 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         /// Vytvoří novou instanci skladové položky.
         /// </summary>
         [JsonConstructor]
-        public SkladovaPolozka(string nazev, KategoriePolozky kategorie,
+        public SkladovaPolozka(string cislo, string nazev, KategoriePolozky kategorie,
             double mnozstvi, string jednotka, double minimalniStav)
         {
+            Cislo = cislo;
             Nazev = nazev;
             Kategorie = kategorie;
             Mnozstvi = mnozstvi;
