@@ -16,14 +16,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         private readonly Zoo zoo = zoo;
 
         /// <summary>
-        /// Načte data pokladny ze souboru do paměti.
-        /// </summary>
-        public void NactiData()
-        {
-            zoo.Pokladna.Nacti();
-        }
-
-        /// <summary>
         /// Vrací aktuálně platný ceník vstupenek.
         /// </summary>
         public Cenik ZiskejCenik() => zoo.Pokladna.Cenik;

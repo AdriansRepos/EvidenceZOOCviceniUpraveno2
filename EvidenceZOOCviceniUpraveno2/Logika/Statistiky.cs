@@ -12,14 +12,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         private readonly Zoo zoo = zoo;
 
         /// <summary>
-        /// Znovu načte data pokladny. Zaměstnanci a zvířata se načítají jednou při startu aplikace (Program.cs).
-        /// </summary>
-        public void NactiData()
-        {
-            zoo.Pokladna.Nacti();
-        }
-
-        /// <summary>
         /// Vrací celkový počet evidovaných zvířat.
         /// </summary>
         public int PocetZvirat() => zoo.Zvirata.Zvirata.Count;

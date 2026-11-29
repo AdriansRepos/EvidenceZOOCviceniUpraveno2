@@ -1,5 +1,4 @@
-﻿using EvidenceZOOCviceniUpraveno2.Data;
-using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
+﻿using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 

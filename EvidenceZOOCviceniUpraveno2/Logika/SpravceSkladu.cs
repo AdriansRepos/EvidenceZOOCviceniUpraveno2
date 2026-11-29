@@ -17,7 +17,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         public SpravceSkladu(Zoo zoo)
         {
             this.zoo = zoo;
-            this.zoo.Sklad.Nacti(); // Načtení existujících zásoby ze souborů při vytvoření správce
         }
 
         /// <summary>
