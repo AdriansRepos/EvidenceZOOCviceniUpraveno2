@@ -1,10 +1,8 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Enumy;
-using System;
-using System.Collections.Generic;
 
 namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 
-public class ZamestnanecUpravaDto
+internal sealed class ZamestnanecUpravaDto
 {
     public string OsobniCislo { get; set; } = string.Empty;
     public string Jmeno { get; set; } = string.Empty;
