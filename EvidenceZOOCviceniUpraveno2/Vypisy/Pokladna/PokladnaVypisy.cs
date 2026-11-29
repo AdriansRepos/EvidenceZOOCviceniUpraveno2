@@ -1,5 +1,5 @@
 ﻿using BarevneVypisyHelper;
-using EvidenceZOOCviceniUpraveno2.Entity;
+using EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 using PohybHelper;
 
@@ -7,19 +7,19 @@ namespace EvidenceZOOCviceniUpraveno2.Vypisy.Pokladna
 {
     internal static class PokladnaVypisy
     {
-        public static void VypisJedenPohyb(PokladniPohyb pohyb)
+        public static void VypisJedenPohyb(PokladniPohybPrehledDto pohyb)
         {
             Console.ForegroundColor = pohyb.TypPohybu == PokladniTypPohybu.Prodej
                 ? ConsoleColor.Green
                 : ConsoleColor.Yellow;
 
-            Console.WriteLine(pohyb.ToString());
+            Console.WriteLine($"{pohyb.DatumCas,-20:g} {pohyb.PopisPohybu}");
             Console.ResetColor();
         }
 
-        public static void VypisUzaverku(List<PokladniPohyb> pohyby, string nadpis)
-        {                       
-            VypisyDoKonzole.VypisHlavickuMenu(nadpis);            
+        public static void VypisUzaverku(List<PokladniPohybPrehledDto> pohyby, string nadpis)
+        {
+            VypisyDoKonzole.VypisHlavickuMenu(nadpis);
 
             var prodeje = pohyby.Where(p => p.TypPohybu == PokladniTypPohybu.Prodej).ToList();
             var storna = pohyby.Where(p => p.TypPohybu == PokladniTypPohybu.Storno).ToList();
@@ -45,19 +45,19 @@ namespace EvidenceZOOCviceniUpraveno2.Vypisy.Pokladna
             Console.WriteLine();
 
             if (prodeje.Count > 0)
-            {                
-                VypisyDoKonzole.VypisUspech($"Celkový příjem z prodejů: {celkovyPrijemZProdeju:0.##} Kč");                
+            {
+                VypisyDoKonzole.VypisUspech($"Celkový příjem z prodejů: {celkovyPrijemZProdeju:0.##} Kč");
             }
 
             if (storna.Count > 0)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Celkové storno:           {celkoveStorno:0.##} Kč");               
+            {
+                VypisyDoKonzole.VypisVarovani($"Celkové storno:           {celkoveStorno:0.##} Kč");
             }
-                        
-            VypisyDoKonzole.VypisZvyrazneni($"Čistý příjem:             {cistyPrijem:0.##} Kč");            
+
+            VypisyDoKonzole.VypisZvyrazneni($"Čistý příjem:             {cistyPrijem:0.##} Kč");
         }
 
-        private static void VypisRozpadPodleKategorie(List<PokladniPohyb> pohyby)
+        private static void VypisRozpadPodleKategorie(List<PokladniPohybPrehledDto> pohyby)
         {
             if (pohyby.Count == 0)
             {
