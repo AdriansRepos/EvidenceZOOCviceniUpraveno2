@@ -80,8 +80,8 @@ internal static class ZvirataKonzole
 
     public static void Smazat(SpravceZvirat spravceZvirat)
     {
-        var zvirata = spravceZvirat.ZiskejZvirata().ToList();
-        if (zvirata.Count == 0)
+        var prehled = spravceZvirat.ZiskejPrehled();
+        if (prehled.Count == 0)
         {
             VypisyDoKonzole.VypisInformaci("V evidenci nejsou žádná zvířata.");
             return;
@@ -89,11 +89,11 @@ internal static class ZvirataKonzole
 
         VypisyDoKonzole.VypisInformaci("SMAZÁNÍ ZVÍŘETE");
 
-        var zvire = SelectHelp.VybratPolozku(zvirata, z => z.Nazev, "zvířete");
+        var zvire = SelectHelp.VybratPolozku(prehled, z => z.Nazev, "zvířete");
         if (zvire == null)
             return;
 
-        if (spravceZvirat.Smazat(zvire))
+        if (spravceZvirat.Smazat(zvire.Id))
             VypisyDoKonzole.VypisUspech($"Zvíře {zvire.Nazev} bylo smazáno.");
         else
             VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo smazat.");
@@ -101,8 +101,8 @@ internal static class ZvirataKonzole
 
     public static void Upravit(SpravceZvirat spravceZvirat)
     {
-        var zvirata = spravceZvirat.ZiskejZvirata().ToList();
-        if (zvirata.Count == 0)
+        var prehled = spravceZvirat.ZiskejPrehled();
+        if (prehled.Count == 0)
         {
             VypisyDoKonzole.VypisInformaci("V evidenci nejsou žádná zvířata.");
             return;
@@ -110,7 +110,7 @@ internal static class ZvirataKonzole
 
         VypisyDoKonzole.VypisInformaci("ÚPRAVA ZVÍŘETE");
 
-        var zvire = SelectHelp.VybratPolozku(zvirata, z => z.Nazev, "zvířete");
+        var zvire = SelectHelp.VybratPolozku(prehled, z => z.Nazev, "zvířete");
         if (zvire == null)
             return;
 
@@ -136,12 +136,13 @@ internal static class ZvirataKonzole
 
             UpravaZvireteDto dto = new()
             {
+                Id = zvire.Id,
                 Nazev = nazev,
                 DatumNarozeni = datumNarozeni,
                 Vaha = vaha
             };
 
-            if (spravceZvirat.Upravit(zvire, dto))
+            if (spravceZvirat.Upravit(dto))
                 VypisyDoKonzole.VypisUspech("Úprava dokončena.");
             else
                 VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo upravit.");
