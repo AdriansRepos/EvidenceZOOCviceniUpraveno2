@@ -12,12 +12,10 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         private readonly Zoo zoo = zoo;
 
         /// <summary>
-        /// Zabezpečí načtení všech potřebných datových modulů.
+        /// Znovu načte data pokladny. Zaměstnanci a zvířata se načítají jednou při startu aplikace (Program.cs).
         /// </summary>
         public void NactiData()
         {
-            zoo.Zamestnanci.Nacti();
-            zoo.Zvirata.Nacti();
             zoo.Pokladna.Nacti();
         }
 
