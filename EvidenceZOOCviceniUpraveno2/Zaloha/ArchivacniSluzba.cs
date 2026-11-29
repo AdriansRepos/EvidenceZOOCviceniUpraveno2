@@ -1,17 +1,18 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Data.Repozitare;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
-using BarevneVypisyHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Zaloha
 {
     /// <summary>
-    /// Zajišťuje automatickou roční archivaci historických dat ZOO 
+    /// Zajišťuje automatickou roční archivaci historických dat ZOO
     /// a aplikuje retenční pravidla pro promazávání starých souborů.
+    /// Neobsahuje žádný výstup do konzole, průběh vrací jako seznam zpráv.
     /// </summary>
     class ArchivacniSluzba(Zoo zoo)
     {
         private readonly Zoo zoo = zoo;
-        
+
         // -----------------------------
         // ROČNÍ ARCHIVACE DAT
         // -----------------------------
@@ -20,8 +21,11 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
         /// Zkontroluje, zda je potřeba provést roční archivaci dat.
         /// Volá se jednou při startu aplikace.
         /// </summary>
-        public void ZkontrolujRocniArchivaci()
+        /// <returns>Zprávy o průběhu archivace k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> ZkontrolujRocniArchivaci()
         {
+            List<ZpravaOperaceDto> zpravy = [];
+
             // Zajištění existence cílové složky pro archiv
             Directory.CreateDirectory(zoo.Konfigurace.ArchivSlozka);
 
@@ -32,20 +36,22 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
             if (posledniArchivovanyRok == 0)
             {
                 zoo.Konfigurace.UlozKlic("posledniArchivovanyRok", (aktualniRok - 1).ToString());
-                return;
+                return zpravy;
             }
 
             // Postupná archivace všech nearchivovaných let až do předchozího roku
             while (posledniArchivovanyRok < aktualniRok - 1)
             {
                 int rokKArchivaci = posledniArchivovanyRok + 1;
-                ArchivujRok(rokKArchivaci);
+                ArchivujRok(rokKArchivaci, zpravy);
                 posledniArchivovanyRok = rokKArchivaci;
                 zoo.Konfigurace.UlozKlic("posledniArchivovanyRok", posledniArchivovanyRok.ToString());
             }
 
             // Aplikace skartace starých dat dle zákonných a interních lhůt
-            VycistiStareArchivy(aktualniRok);
+            VycistiStareArchivy(aktualniRok, zpravy);
+
+            return zpravy;
         }
 
         /// <summary>
@@ -64,23 +70,23 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
         /// <summary>
         /// Provede odzálohování všech klíčových datových modulů pro zadaný rok.
         /// </summary>
-        private void ArchivujRok(int rok)
+        private void ArchivujRok(int rok, List<ZpravaOperaceDto> zpravy)
         {
-            ArchivujSoubor(zoo.Zamestnanci.SouborZamestnanci, "zamestnanci", rok);
-            ArchivujSlozku(zoo.Zvirata.SlozkaZvirat, "zvirata", rok);
-            ArchivujSoubor(zoo.Sklad.SouborSkladu, "sklad", rok);
-            ArchivujSoubor(zoo.Sklad.SouborHistorie, "sklad_historie", rok);
-            ArchivujSoubor(zoo.Pokladna.SouborPokladny, "pokladna", rok);
-            ArchivujSoubor(zoo.Logy.SouborAuditLogu, "audit", rok);
-            ArchivujSoubor(zoo.Logy.SouborTechnickehoLogu, "technicky_log", rok);
+            ArchivujSoubor(zoo.Zamestnanci.SouborZamestnanci, "zamestnanci", rok, zpravy);
+            ArchivujSlozku(zoo.Zvirata.SlozkaZvirat, "zvirata", rok, zpravy);
+            ArchivujSoubor(zoo.Sklad.SouborSkladu, "sklad", rok, zpravy);
+            ArchivujSoubor(zoo.Sklad.SouborHistorie, "sklad_historie", rok, zpravy);
+            ArchivujSoubor(zoo.Pokladna.SouborPokladny, "pokladna", rok, zpravy);
+            ArchivujSoubor(zoo.Logy.SouborAuditLogu, "audit", rok, zpravy);
+            ArchivujSoubor(zoo.Logy.SouborTechnickehoLogu, "technicky_log", rok, zpravy);
 
-            VypisyDoKonzole.VypisUspech($"Data za rok {rok} byla archivována do složky: {zoo.Konfigurace.ArchivSlozka}");            
+            zpravy.Add(ZpravaOperaceDto.Uspech($"Data za rok {rok} byla archivována do složky: {zoo.Konfigurace.ArchivSlozka}"));
         }
 
         /// <summary>
         /// Zkopíruje konkrétní JSON soubor do archivní složky s ročním razítkem.
         /// </summary>
-        private void ArchivujSoubor(string zdrojovySoubor, string nazevBaze, int rok)
+        private void ArchivujSoubor(string zdrojovySoubor, string nazevBaze, int rok, List<ZpravaOperaceDto> zpravy)
         {
             if (!File.Exists(zdrojovySoubor))
                 return;
@@ -92,21 +98,21 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                 File.Copy(zdrojovySoubor, cil, overwrite: true);
             }
             catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při archivaci souboru '{nazevBaze}' za rok {rok}: {ex.Message}");                
+            {
+                zpravy.Add(ZpravaOperaceDto.Varovani($"Chyba při archivaci souboru '{nazevBaze}' za rok {rok}: {ex.Message}"));
             }
         }
 
         /// <summary>
         /// Zkopíruje celou složku (např. zvířata) do archivního adresáře.
         /// </summary>
-        private void ArchivujSlozku(string zdrojovaSlozka, string nazevPodslozky, int rok)
+        private void ArchivujSlozku(string zdrojovaSlozka, string nazevPodslozky, int rok, List<ZpravaOperaceDto> zpravy)
         {
             if (!Directory.Exists(zdrojovaSlozka))
                 return;
-        
+
             string cil = Path.Combine(zoo.Konfigurace.ArchivSlozka, $"{nazevPodslozky}_{rok}");
-        
+
             try
             {
                 Directory.CreateDirectory(cil);
@@ -117,8 +123,8 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                 }
             }
             catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při archivaci složky '{nazevPodslozky}' za rok {rok}: {ex.Message}");                
+            {
+                zpravy.Add(ZpravaOperaceDto.Varovani($"Chyba při archivaci složky '{nazevPodslozky}' za rok {rok}: {ex.Message}"));
             }
         }
 
@@ -126,7 +132,7 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
         /// Prochází archivní složku a promazává data po uplynutí retenční lhůty.
         /// HR/Mzdy = 30 let, Audit = trvale, Ostatní = 5 let.
         /// </summary>
-        private void VycistiStareArchivy(int aktualniRok)
+        private void VycistiStareArchivy(int aktualniRok, List<ZpravaOperaceDto> zpravy)
         {
             if (!Directory.Exists(zoo.Konfigurace.ArchivSlozka))
                 return;
@@ -141,8 +147,7 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                     continue;
 
                 int podtrzitko = jmenoSouboru.LastIndexOf('_');
-                if (podtrzitko < 0) 
-                    continue;
+                if (podtrzitko < 0) continue;
 
                 if (!int.TryParse(jmenoSouboru[(podtrzitko + 1)..], out int rokSouboru))
                     continue;
@@ -155,12 +160,12 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                 {
                     try
                     {
-                        File.Delete(soubor);                        
-                        VypisyDoKonzole.VypisInformaci($"Starý archivní soubor smazán: {Path.GetFileName(soubor)}");                        
+                        File.Delete(soubor);
+                        zpravy.Add(ZpravaOperaceDto.Informace($"Starý archivní soubor smazán: {Path.GetFileName(soubor)}"));
                     }
                     catch (Exception ex)
-                    {                        
-                        VypisyDoKonzole.VypisVarovani($"Nepodařilo se smazat archivní soubor {Path.GetFileName(soubor)}: {ex.Message}");                        
+                    {
+                        zpravy.Add(ZpravaOperaceDto.Varovani($"Nepodařilo se smazat archivní soubor {Path.GetFileName(soubor)}: {ex.Message}"));
                     }
                 }
             }
@@ -170,8 +175,7 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
             {
                 string nazevSlozky = Path.GetFileName(slozka);
                 int podtrzitko = nazevSlozky.LastIndexOf('_');
-                if (podtrzitko < 0) 
-                    continue;
+                if (podtrzitko < 0) continue;
 
                 if (!int.TryParse(nazevSlozky[(podtrzitko + 1)..], out int rokSlozky))
                     continue;
@@ -181,12 +185,12 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                 {
                     try
                     {
-                        Directory.Delete(slozka, recursive: true);                        
-                        VypisyDoKonzole.VypisInformaci($"Stará archivní složka smazána: {nazevSlozky}");                        
+                        Directory.Delete(slozka, recursive: true);
+                        zpravy.Add(ZpravaOperaceDto.Informace($"Stará archivní složka smazána: {nazevSlozky}"));
                     }
                     catch (Exception ex)
-                    {                        
-                        VypisyDoKonzole.VypisVarovani($"Nepodařilo se smazat archivní složku {nazevSlozky}: {ex.Message}");                        
+                    {
+                        zpravy.Add(ZpravaOperaceDto.Varovani($"Nepodařilo se smazat archivní složku {nazevSlozky}: {ex.Message}"));
                     }
                 }
             }
