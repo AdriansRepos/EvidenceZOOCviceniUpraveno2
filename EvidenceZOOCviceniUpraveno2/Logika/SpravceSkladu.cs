@@ -7,16 +7,22 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
 {
     /// <summary>
     /// Spravuje skladové zásoby, naskladnění, vyskladnění a sledování minimálních stavů.
-    /// Neobsahuje žádný vstup ani výstup do konzole. Položka je ve skladu jednoznačně určena názvem.
+    /// Neobsahuje žádný vstup ani výstup do konzole. Položka je ve skladu jednoznačně určena unikátním číslem.
     /// </summary>
-    class SpravceSkladu(Zoo zoo)
+    class SpravceSkladu
     {
-        private readonly Zoo zoo = zoo;
+        private readonly Zoo zoo;
+
+        public SpravceSkladu(Zoo zoo)
+        {
+            this.zoo = zoo;
+        }
 
         private static SkladPolozkaPrehledDto MapujPolozku(SkladovaPolozka polozka)
         {
             return new SkladPolozkaPrehledDto
             {
+                Cislo = polozka.Cislo,
                 Nazev = polozka.Nazev,
                 Kategorie = polozka.Kategorie,
                 Mnozstvi = polozka.Mnozstvi,
@@ -30,6 +36,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         {
             return new SkladovyPohybPrehledDto
             {
+                CisloPolozky = pohyb.CisloPolozky,
                 NazevPolozky = pohyb.NazevPolozky,
                 TypPohybu = pohyb.TypPohybu,
                 Mnozstvi = pohyb.Mnozstvi,
@@ -38,10 +45,10 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             };
         }
 
-        private SkladovaPolozka? NajdiPolozkuPodleNazvu(string nazev)
+        private SkladovaPolozka? NajdiPolozkuPodleCisla(string cislo)
         {
             return zoo.Sklad.Sklad.FirstOrDefault(
-                p => string.Equals(p.Nazev, nazev, StringComparison.CurrentCultureIgnoreCase));
+                p => string.Equals(p.Cislo, cislo, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>
@@ -61,11 +68,11 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         }
 
         /// <summary>
-        /// Vrátí aktuální stav položky podle názvu, nebo null, pokud taková položka neexistuje.
+        /// Vrátí aktuální stav položky podle čísla, nebo null, pokud taková položka neexistuje.
         /// </summary>
-        public SkladPolozkaPrehledDto? NajdiPolozku(string nazev)
+        public SkladPolozkaPrehledDto? NajdiPolozku(string cislo)
         {
-            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            var polozka = NajdiPolozkuPodleCisla(cislo);
             return polozka == null ? null : MapujPolozku(polozka);
         }
 
@@ -80,27 +87,43 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Zadá do systému novou skladovou položku.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Položka se stejným názvem už ve skladu existuje.</exception>
         /// <returns>True, pokud byla položka přidána a uložena; jinak false.</returns>
         public bool Pridat(NovaSkladPolozkaDto dto)
         {
-            var novaPolozka = new SkladovaPolozka(dto.Nazev, dto.Kategorie, dto.Mnozstvi, dto.Jednotka, dto.MinimalniStav);
+            var konfigurace = zoo.Sklad.CisloKonfigurace;
+            long puvodniCislo = konfigurace.PosledniCislo;
 
-            if (NajdiPolozkuPodleNazvu(novaPolozka.Nazev) != null)
-                throw new InvalidOperationException($"Položka '{novaPolozka.Nazev}' už ve skladu existuje.");
+            // Vydání unikátního čísla (číslo, které už ve skladu existuje, se přeskočí)
+            string cislo;
+            do
+            {
+                cislo = konfigurace.DalsiCislo();
+            }
+            while (NajdiPolozkuPodleCisla(cislo) != null);
+
+            var novaPolozka = new SkladovaPolozka(cislo, dto.Nazev, dto.Kategorie, dto.Mnozstvi, dto.Jednotka, dto.MinimalniStav);
 
             // Bezpečné přidání do seznamu a uložení na disk
             bool uspech = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Sklad.Sklad.Add(novaPolozka),
-                rollback: () => zoo.Sklad.Sklad.Remove(novaPolozka),
-                ulozeni: zoo.Sklad.UlozSklad,
+                rollback: () =>
+                {
+                    zoo.Sklad.Sklad.Remove(novaPolozka);
+                    konfigurace.PosledniCislo = puvodniCislo;
+                },
+                ulozeni: () =>
+                {
+                    // Nejdřív číselná řada (při selhání vznikne jen mezera, nikdy duplicita), potom sklad
+                    zoo.Sklad.UlozCisloKonfiguraci();
+                    zoo.Sklad.UlozSklad();
+                },
                 popisOperace: "přidání skladové položky");
 
             if (uspech)
             {
                 // Auditní záznam o vytvoření položky
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Sklad", TypAkce.Pridano, novaPolozka.Nazev,
+                    "Sklad", TypAkce.Pridano, $"{novaPolozka.Nazev} ({novaPolozka.Cislo})",
                     novaHodnota: $"{novaPolozka.Mnozstvi:0.##} {novaPolozka.Jednotka}"));
             }
 
@@ -112,17 +135,17 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// </summary>
         /// <exception cref="ArgumentException">Množství k naskladnění není větší než 0.</exception>
         /// <returns>True, pokud bylo naskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Naskladnit(string nazev, double pridat)
+        public bool Naskladnit(string cislo, double pridat)
         {
             if (pridat <= 0)
                 throw new ArgumentException("Množství k naskladnění musí být větší než 0.");
 
-            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
                 return false;
 
             double puvodniMnozstvi = polozka.Mnozstvi;
-            var pohyb = new SkladovyPohyb(polozka.Nazev, SkladovyTypPohybu.Naskladneni, pridat, DateTime.Now);
+            var pohyb = new SkladovyPohyb(polozka.Cislo, polozka.Nazev, SkladovyTypPohybu.Naskladneni, pridat, DateTime.Now);
 
             // Úprava množství i vytvoření pohybové historie v rámci transakce
             bool uspech = Transakce.ProvedSUlozenim(
@@ -142,7 +165,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             if (uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} – naskladnění",
+                    "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} ({polozka.Cislo}) – naskladnění",
                     puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
             }
 
@@ -156,12 +179,12 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <exception cref="ArgumentException">Množství k vyskladnění není větší než 0.</exception>
         /// <exception cref="InvalidOperationException">Na skladě není dostatek zásoby.</exception>
         /// <returns>True, pokud bylo vyskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Vyskladnit(string nazev, double odebrat)
+        public bool Vyskladnit(string cislo, double odebrat)
         {
             if (odebrat <= 0)
                 throw new ArgumentException("Množství k vyskladnění musí být větší než 0.");
 
-            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
                 return false;
 
@@ -170,7 +193,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 throw new InvalidOperationException("Nelze vyskladnit více, než je aktuálně na skladě.");
 
             double puvodniMnozstvi = polozka.Mnozstvi;
-            var pohyb = new SkladovyPohyb(polozka.Nazev, SkladovyTypPohybu.Vyskladneni, odebrat, DateTime.Now);
+            var pohyb = new SkladovyPohyb(polozka.Cislo, polozka.Nazev, SkladovyTypPohybu.Vyskladneni, odebrat, DateTime.Now);
 
             bool uspech = Transakce.ProvedSUlozenim(
                 akce: () =>
@@ -189,7 +212,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             if (uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} – vyskladnění",
+                    "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} ({polozka.Cislo}) – vyskladnění",
                     puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
             }
 
@@ -200,9 +223,9 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// Odstraní položku ze skladu.
         /// </summary>
         /// <returns>True, pokud byla položka odstraněna a změna uložena; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Smazat(string nazev)
+        public bool Smazat(string cislo)
         {
-            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
                 return false;
 
@@ -215,11 +238,56 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             if (uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Sklad", TypAkce.Smazano, polozka.Nazev,
+                    "Sklad", TypAkce.Smazano, $"{polozka.Nazev} ({polozka.Cislo})",
                     puvodniHodnota: $"{polozka.Mnozstvi:0.##} {polozka.Jednotka}"));
             }
 
             return uspech;
+        }
+
+        /// <summary>
+        /// Vrátí aktuální nastavení číslování skladových položek.
+        /// </summary>
+        public NastaveniCislovaniSkladuDto VratNastaveniCislovani()
+        {
+            var konfigurace = zoo.Sklad.CisloKonfigurace;
+
+            return new NastaveniCislovaniSkladuDto
+            {
+                Prefix = konfigurace.Prefix,
+                PocetCislic = konfigurace.PocetCislic,
+                PosledniCislo = konfigurace.PosledniCislo
+            };
+        }
+
+        /// <summary>
+        /// Vrátí ukázku dalšího vydaného čísla položky podle aktuálního nastavení.
+        /// </summary>
+        public string UkazkaDalsihoCisla()
+        {
+            return zoo.Sklad.CisloKonfigurace.UkazkaDalsihoCisla();
+        }
+
+        /// <summary>
+        /// Uloží nový formát čísel skladových položek a vrátí ukázku dalšího vydaného čísla.
+        /// </summary>
+        /// <exception cref="ArgumentException">Nastavení je mimo povolený rozsah.</exception>
+        public string UlozNastaveniCislovani(NastaveniCislovaniSkladuDto dto)
+        {
+            if (dto.PocetCislic is < 1 or > 20)
+                throw new ArgumentException("Počet číslic musí být v rozsahu 1 až 20.");
+
+            if (dto.PosledniCislo < 0)
+                throw new ArgumentException("Poslední vydané číslo nemůže být záporné.");
+
+            var konfigurace = zoo.Sklad.CisloKonfigurace;
+            konfigurace.Prefix = dto.Prefix ?? string.Empty;
+            konfigurace.PocetCislic = dto.PocetCislic;
+            konfigurace.PosledniCislo = dto.PosledniCislo;
+
+            zoo.Sklad.UlozCisloKonfiguraci();
+
+            return konfigurace.UkazkaDalsihoCisla();
         }
     }
 }
