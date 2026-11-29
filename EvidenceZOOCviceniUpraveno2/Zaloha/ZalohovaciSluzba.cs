@@ -37,7 +37,9 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
 
             // 2. Záloha na uživatelsky definované externí úložiště (USB, síťový disk atd.)
             if (!string.IsNullOrWhiteSpace(zoo.Konfigurace.ExterniZalohaSlozka))
+            {
                 ZalohujDoSlozky(zdroj, zoo.Konfigurace.ExterniZalohaSlozka, "externí zálohy");
+            }
             else
             {                
                 VypisyDoKonzole.VypisInformaci("Externí záloha není nastavena (menu → Nastavit cestu k externí záloze).");                
