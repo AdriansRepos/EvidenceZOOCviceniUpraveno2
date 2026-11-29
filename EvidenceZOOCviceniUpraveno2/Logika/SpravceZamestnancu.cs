@@ -15,7 +15,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         public SpravceZamestnancu(Zoo zoo)
         {
             this.zoo = zoo;
-            this.zoo.Zamestnanci.Nacti(); // Načtení dat zaměstnanců
         }
 
         /// <summary>
@@ -394,6 +393,14 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         }
 
         /// <summary>
+        /// Vrátí ukázku dalšího vydaného osobního čísla podle aktuálního nastavení.
+        /// </summary>
+        public string UkazkaDalsihoCisla()
+        {
+            return zoo.Zamestnanci.CisloKonfigurace.UkazkaDalsihoCisla();
+        }
+
+        /// <summary>
         /// Uloží nový formát osobního čísla a vrátí ukázku dalšího vydaného čísla.
         /// </summary>
         public string UlozNastaveniCislovani(NastaveniCislovaniZamestnancuDto dto)
@@ -411,12 +418,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
 
             zoo.Zamestnanci.UlozCisloKonfiguraci();
 
-            return FormatujDalsiCislo(konfigurace);
-        }
-
-        private static string FormatujDalsiCislo(CisloZamestnanceKonfigurace konfigurace)
-        {
-            return $"{konfigurace.Prefix}{(konfigurace.PosledniCislo + 1).ToString().PadLeft(konfigurace.PocetCislic, '0')}";
+            return konfigurace.UkazkaDalsihoCisla();
         }
     }
 }
