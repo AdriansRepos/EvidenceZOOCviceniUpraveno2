@@ -1,14 +1,13 @@
 ﻿using BarevneVypisyHelper;
-using EvidenceZOOCviceniUpraveno2.Data;
 using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 using EvidenceZOOCviceniUpraveno2.Logika;
 using EvidenceZOOCviceniUpraveno2.Vypisy.Zamestnanci;
-using InputHelper;
 using PohybHelper;
 using SelectHelper;
 using TextHelper;
+using InputHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
 
