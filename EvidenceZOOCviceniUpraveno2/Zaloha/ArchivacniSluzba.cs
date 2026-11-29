@@ -141,7 +141,8 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
                     continue;
 
                 int podtrzitko = jmenoSouboru.LastIndexOf('_');
-                if (podtrzitko < 0) continue;
+                if (podtrzitko < 0) 
+                    continue;
 
                 if (!int.TryParse(jmenoSouboru[(podtrzitko + 1)..], out int rokSouboru))
                     continue;
@@ -169,7 +170,8 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
             {
                 string nazevSlozky = Path.GetFileName(slozka);
                 int podtrzitko = nazevSlozky.LastIndexOf('_');
-                if (podtrzitko < 0) continue;
+                if (podtrzitko < 0) 
+                    continue;
 
                 if (!int.TryParse(nazevSlozky[(podtrzitko + 1)..], out int rokSlozky))
                     continue;
