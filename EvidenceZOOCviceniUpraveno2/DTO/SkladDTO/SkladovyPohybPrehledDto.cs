@@ -8,6 +8,7 @@ namespace EvidenceZOOCviceniUpraveno2.DTO.SkladDTO;
 /// </summary>
 internal sealed class SkladovyPohybPrehledDto : IPohyb
 {
+    public string CisloPolozky { get; init; } = string.Empty;
     public string NazevPolozky { get; init; } = string.Empty;
     public SkladovyTypPohybu TypPohybu { get; init; }
     public double Mnozstvi { get; init; }
