@@ -26,6 +26,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 PocetDeti = pohyb.PocetDeti,
                 Castka = pohyb.Castka,
                 DatumCas = pohyb.DatumCas,
+                CislaVstupenek = [.. pohyb.CislaVstupenek],
                 PopisPohybu = pohyb.Popis()
             };
         }
@@ -57,17 +58,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         }
 
         /// <summary>
-        /// Vyfiltruje a vrátí pouze prodejní pohyby seřazené od nejnovějšího pro potřeby stornování.
-        /// </summary>
-        public List<PokladniPohybPrehledDto> ZiskejProdejeProStorno()
-        {
-            return [.. zoo.Pokladna.PokladniPohyby
-                .Where(p => p.TypPohybu == PokladniTypPohybu.Prodej)
-                .OrderByDescending(p => p.DatumCas)
-                .Select(MapujPohyb)];
-        }
-
-        /// <summary>
         /// Vrací pokladní pohyby za aktuální kalendářní den (podklad pro denní uzávěrku).
         /// </summary>
         public List<PokladniPohybPrehledDto> ZiskejDnesniPohyby()
@@ -80,9 +70,13 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Provede výpočet ceny, vytvoří pohyb a bezpečně jej uloží přes transakci.
         /// </summary>
-        /// <returns>Vytvořený prodejní pohyb, nebo null, pokud se uložení nezdařilo.</returns>
+        /// <exception cref="ArgumentException">Počet kusů je menší než 1.</exception>
+        /// <returns>Vytvořený prodejní pohyb s čísly prodaných vstupenek, nebo null, pokud se uložení nezdařilo.</returns>
         public PokladniPohybPrehledDto? ProdatVstupenku(ProdejVstupenkyDto dto)
         {
+            if (dto.PocetKusu < 1)
+                throw new ArgumentException("Počet kusů musí být alespoň 1.");
+
             TypVstupenky typ = dto.Typ;
 
             // Výpočet jednotkové ceny podle ceníku a věkového složení
@@ -93,16 +87,30 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ? jednotkovaCena * dto.PocetKusu
                 : jednotkovaCena;
 
+            // Každá vstupenka dostane vlastní unikátní číslo (rodinná a skupinová vstupenka je jeden kus)
+            var konfigurace = zoo.Pokladna.CisloKonfigurace;
+            long puvodniPoradi = konfigurace.PosledniPoradi;
+            List<string> cislaVstupenek = [.. Enumerable.Range(0, dto.PocetKusu).Select(_ => konfigurace.DalsiCislo())];
+
             // Vytvoření nové položky pokladního pohybu
             var pohyb = new PokladniPohyb(
                 PokladniTypPohybu.Prodej, typ, dto.PocetKusu, dto.PocetDospelych, dto.PocetDeti,
-                celkovaCastka, DateTime.Now);
+                celkovaCastka, DateTime.Now, cislaVstupenek);
 
             // Provedení zápisu do paměti a uložení na disk s automatickým rollbackem při chybě
             bool uspech = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Pokladna.PokladniPohyby.Add(pohyb),
-                rollback: () => zoo.Pokladna.PokladniPohyby.Remove(pohyb),
-                ulozeni: zoo.Pokladna.UlozPokladnu,
+                rollback: () =>
+                {
+                    zoo.Pokladna.PokladniPohyby.Remove(pohyb);
+                    konfigurace.PosledniPoradi = puvodniPoradi;
+                },
+                ulozeni: () =>
+                {
+                    // Nejdřív číselná řada (při selhání vznikne jen mezera, nikdy duplicita), potom pohyby
+                    zoo.Pokladna.UlozCisloKonfiguraci();
+                    zoo.Pokladna.UlozPokladnu();
+                },
                 popisOperace: "prodej vstupenky");
 
             if (!uspech)
@@ -117,21 +125,38 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         }
 
         /// <summary>
-        /// Provede storno vybraného prodeje. Prodej se v evidenci hledá podle data a času prodeje.
+        /// Stornuje jednu vstupenku podle jejího unikátního čísla.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Prodej ke stornování nebyl nalezen.</exception>
+        /// <exception cref="InvalidOperationException">Vstupenka nebyla prodána nebo už byla stornována.</exception>
         /// <returns>Vytvořený storno pohyb, nebo null, pokud se uložení nezdařilo.</returns>
-        public PokladniPohybPrehledDto? StornovatVstupenku(PokladniPohybPrehledDto prodej)
+        public PokladniPohybPrehledDto? StornovatVstupenku(string cisloVstupenky)
         {
-            var puvodni = zoo.Pokladna.PokladniPohyby
-                .FirstOrDefault(p => p.TypPohybu == PokladniTypPohybu.Prodej && p.DatumCas == prodej.DatumCas)
-                ?? throw new InvalidOperationException("Prodej ke stornování nebyl nalezen.");
+            string hledane = cisloVstupenky.Trim();
 
-            // Vytvoření storno pohybu kopírujícího parametry původního prodeje
+            var prodej = zoo.Pokladna.PokladniPohyby
+                .FirstOrDefault(p => p.TypPohybu == PokladniTypPohybu.Prodej
+                    && p.CislaVstupenek.Contains(hledane, StringComparer.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException($"Vstupenka {hledane} nebyla v prodejích nalezena.");
+
+            bool jizStornovana = zoo.Pokladna.PokladniPohyby
+                .Any(p => p.TypPohybu == PokladniTypPohybu.Storno
+                    && p.CislaVstupenek.Contains(hledane, StringComparer.OrdinalIgnoreCase));
+
+            if (jizStornovana)
+                throw new InvalidOperationException($"Vstupenka {hledane} už byla stornována.");
+
+            // Číslo přesně tak, jak je uloženo v evidenci prodejů
+            string evidovaneCislo = prodej.CislaVstupenek
+                .First(c => string.Equals(c, hledane, StringComparison.OrdinalIgnoreCase));
+
+            // Částka jedné vstupenky (u rodinné a skupinové vstupenky je to celá částka prodeje)
+            decimal castkaVstupenky = prodej.Castka / prodej.CislaVstupenek.Count;
+
+            // Storno pohyb jedné vstupenky
             var storno = new PokladniPohyb(
-                PokladniTypPohybu.Storno, puvodni.TypVstupenky,
-                puvodni.PocetKusu, puvodni.PocetDospelych, puvodni.PocetDeti,
-                puvodni.Castka, DateTime.Now);
+                PokladniTypPohybu.Storno, prodej.TypVstupenky,
+                1, prodej.PocetDospelych, prodej.PocetDeti,
+                castkaVstupenky, DateTime.Now, [evidovaneCislo]);
 
             // Transakční uložení storno záznamu
             bool uspech = Transakce.ProvedSUlozenim(
