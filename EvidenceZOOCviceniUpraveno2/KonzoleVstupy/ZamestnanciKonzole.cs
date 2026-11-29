@@ -1,13 +1,14 @@
 ﻿using BarevneVypisyHelper;
 using EvidenceZOOCviceniUpraveno2.Data;
 using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
+using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 using EvidenceZOOCviceniUpraveno2.Logika;
 using EvidenceZOOCviceniUpraveno2.Vypisy.Zamestnanci;
+using InputHelper;
 using PohybHelper;
 using SelectHelper;
 using TextHelper;
-using InputHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
 
@@ -730,8 +731,7 @@ internal static class ZamestnanciKonzole
         Console.WriteLine("NASTAVENÍ ČÍSLOVÁNÍ ZAMĚSTNANCŮ");
     
         var aktualni = spravceZamestnancu.VratNastaveniCislovani();
-        string aktualniUkazka = $"{aktualni.Prefix}{(aktualni.PosledniCislo + 1).ToString().PadLeft(aktualni.PocetCislic, '0')}";
-        Console.WriteLine($"Aktuální ukázka dalšího čísla: {aktualniUkazka}");
+        Console.WriteLine($"Aktuální ukázka dalšího čísla: {spravceZamestnancu.UkazkaDalsihoCisla()}");
     
         try
         {
