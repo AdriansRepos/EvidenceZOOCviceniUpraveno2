@@ -1,12 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 
-namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
-
-public class PartnerPrehledDto
+internal sealed class PartnerPrehledDto
 {
    public string Jmeno { get; set; } = string.Empty;
    public string Prijmeni { get; set; } = string.Empty;
