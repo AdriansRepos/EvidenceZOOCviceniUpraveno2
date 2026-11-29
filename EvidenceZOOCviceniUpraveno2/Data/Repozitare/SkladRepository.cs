@@ -18,12 +18,17 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary> Historie všech proběhlých skladových pohybů (příjmy, výdeje). </summary>
         public List<SkladovyPohyb> SkladovaHistorie { get; internal set; } = [];
 
+        /// <summary> Konfigurace generování čísel skladových položek. </summary>
+        public CisloSkladovePolozkyKonfigurace CisloKonfigurace { get; internal set; } = new();
+
         /// <summary> Cesta k souboru se stavem skladu. </summary>
         public string SouborSkladu => Path.Combine(korenovaSlozka, "Data", "Sklad", "sklad.json");
 
         /// <summary> Cesta k souboru s historií skladu. </summary>
         public string SouborHistorie => Path.Combine(korenovaSlozka, "Data", "Sklad", "sklad_historie.json");
 
+        private string SouborCisla => Path.Combine(korenovaSlozka, "Data", "Sklad", "cislovani.json");
+        private string ZalohaCisla => Path.Combine(korenovaSlozka, "Zalohy", "Sklad", "cislovani.json.bak");
         private string ZalohaSkladu => Path.Combine(korenovaSlozka, "Zalohy", "Sklad", "sklad.json.bak");
         private string ZalohaHistorie => Path.Combine(korenovaSlozka, "Zalohy", "Sklad", "sklad_historie.json.bak");
 
@@ -35,6 +40,11 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         };
 
         private static readonly JsonSerializerOptions HistorieOptions = new();
+
+        private static readonly JsonSerializerOptions CisloOptionsIndented = new()
+        {
+            WriteIndented = true
+        };
 
         private static readonly JsonSerializerOptions HistorieOptionsIndented = new()
         {
@@ -55,6 +65,41 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 SouborHistorie, ZalohaHistorie,
                 json => JsonSerializer.Deserialize<List<SkladovyPohyb>>(json, HistorieOptions) ?? [],
                 "historie skladu");
+
+            NactiCisloKonfiguraci();
+        }
+
+        /// <summary> Načte konfiguraci číslování skladových položek. </summary>
+        private void NactiCisloKonfiguraci()
+        {
+            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(SouborCisla)!);
+                File.Copy(ZalohaCisla, SouborCisla);
+            }
+
+            if (!File.Exists(SouborCisla))
+                return;
+
+            try
+            {
+                string json = File.ReadAllText(SouborCisla);
+                CisloKonfigurace = JsonSerializer.Deserialize<CisloSkladovePolozkyKonfigurace>(json) ?? new();
+            }
+            catch (Exception ex)
+            {
+                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování skladových položek: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Uloží stav číselné řady skladových položek.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
+        public void UlozCisloKonfiguraci()
+        {
+            string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
         }
 
         /// <summary>
