@@ -17,6 +17,9 @@ internal sealed class PokladniPohybPrehledDto : IPohyb
     public decimal Castka { get; init; }
     public DateTime DatumCas { get; init; }
 
+    /// <summary> Unikátní čísla vstupenek, kterých se pohyb týká. </summary>
+    public List<string> CislaVstupenek { get; init; } = [];
+
     /// <summary> Hotový textový popis pohybu (např. „Prodej: Dospělá (2×) – 300 Kč"). </summary>
     public string PopisPohybu { get; init; } = string.Empty;
 
