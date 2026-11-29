@@ -22,6 +22,7 @@ internal sealed class MenuSklad(SpravceSkladu spravceSkladu)
                 "5. Smazat položku",
                 "6. Vypsat docházející položky",
                 "7. Vypsat pohyby (inventura)",
+                "8. Nastavení číslování položek",
                 "n. Návrat do hlavního menu"
             );
 
@@ -52,6 +53,9 @@ internal sealed class MenuSklad(SpravceSkladu spravceSkladu)
                     break;
                 case '7':
                     SkladKonzole.VypisPohyby(spravceSkladu);
+                    break;
+                case '8':
+                    SkladKonzole.NastavitCislovani(spravceSkladu);
                     break;
                 case 'n':
                     break;
