@@ -15,6 +15,9 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary> Seznam všech evidovaných pokladních transakcí. </summary>
         public List<PokladniPohyb> PokladniPohyby { get; internal set; } = [];
 
+        /// <summary> Konfigurace generování unikátních čísel vstupenek. </summary>
+        public CisloVstupenkyKonfigurace CisloKonfigurace { get; internal set; } = new();
+
         /// <summary> Aktuální ceník ZOO. </summary>
         public Cenik Cenik { get; internal set; } = new();
 
@@ -24,12 +27,19 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary> Cesta k JSON souboru ceníku. </summary>
         public string SouborCeniku => Path.Combine(korenovaSlozka, "Data", "Ucetnictvi", "Pokladna", "cenik.json");
 
+        private string SouborCisla => Path.Combine(korenovaSlozka, "Data", "Ucetnictvi", "Pokladna", "cislovani.json");
+        private string ZalohaCisla => Path.Combine(korenovaSlozka, "Zalohy", "Ucetnictvi", "Pokladna", "cislovani.json.bak");
         private string ZalohaPokladny => Path.Combine(korenovaSlozka, "Zalohy", "Ucetnictvi", "Pokladna", "pokladna.json.bak");
         private string ZalohaCeniku => Path.Combine(korenovaSlozka, "Zalohy", "Ucetnictvi", "Pokladna", "cenik.json.bak");
 
         private static readonly JsonSerializerOptions Options = new();
 
         private static readonly JsonSerializerOptions OptionsIndented = new()
+        {
+            WriteIndented = true
+        };
+
+        private static readonly JsonSerializerOptions CisloOptionsIndented = new()
         {
             WriteIndented = true
         };
@@ -50,6 +60,40 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 "pokladny");
 
             NactiCenik();
+            NactiCisloKonfiguraci();
+        }
+
+        /// <summary> Načte konfiguraci číslování vstupenek. </summary>
+        private void NactiCisloKonfiguraci()
+        {
+            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(SouborCisla)!);
+                File.Copy(ZalohaCisla, SouborCisla);
+            }
+
+            if (!File.Exists(SouborCisla))
+                return;
+
+            try
+            {
+                string json = File.ReadAllText(SouborCisla);
+                CisloKonfigurace = JsonSerializer.Deserialize<CisloVstupenkyKonfigurace>(json) ?? new();
+            }
+            catch (Exception ex)
+            {
+                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování vstupenek: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Uloží stav číselné řady vstupenek.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
+        public void UlozCisloKonfiguraci()
+        {
+            string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
         }
 
         /// <summary>
