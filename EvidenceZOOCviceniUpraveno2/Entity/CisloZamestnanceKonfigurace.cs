@@ -28,8 +28,23 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         {
             // Inkrementace číselníku před vystavením
             PosledniCislo++;
-            // Formátování řetězce s doplněním úvodních nul podle zvoleného počtu číslic
-            return $"{Prefix}{PosledniCislo.ToString().PadLeft(PocetCislic, '0')}";
+            return FormatujCislo(PosledniCislo);
+        }
+
+        /// <summary>
+        /// Vrátí ukázku čísla, které bude vydáno jako další, aniž by změnila počítadlo.
+        /// </summary>
+        public string UkazkaDalsihoCisla()
+        {
+            return FormatujCislo(PosledniCislo + 1);
+        }
+
+        /// <summary>
+        /// Naformátuje pořadové číslo s prefixem a doplněním úvodních nul podle zvoleného počtu číslic.
+        /// </summary>
+        private string FormatujCislo(long cislo)
+        {
+            return $"{Prefix}{cislo.ToString().PadLeft(PocetCislic, '0')}";
         }
     }
 }
