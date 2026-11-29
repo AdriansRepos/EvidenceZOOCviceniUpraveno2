@@ -1,7 +1,6 @@
-﻿
-namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
+﻿namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 
-public class NastaveniCislovaniZamestnancuDto
+internal sealed class NastaveniCislovaniZamestnancuDto
 {
     public string Prefix { get; set; } = string.Empty;
     public int PocetCislic { get; set; }
