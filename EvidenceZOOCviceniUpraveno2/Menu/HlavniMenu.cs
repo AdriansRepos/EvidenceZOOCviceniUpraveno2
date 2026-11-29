@@ -1,5 +1,6 @@
 ﻿using BarevneVypisyHelper;
 using EvidenceZOOCviceniUpraveno2.Entity;
+using EvidenceZOOCviceniUpraveno2.Vypisy;
 using EvidenceZOOCviceniUpraveno2.Zaloha;
 
 namespace EvidenceZOOCviceniUpraveno2.Menu;
@@ -59,7 +60,7 @@ internal sealed class HlavniMenu(
                     menuStatistiky.Zobraz();
                     break;
                 case '6':
-                    new ZalohovaciSluzba(zoo).ProvedRucniZalohu();
+                    ZpravyVypisy.VypisZpravy(new ZalohovaciSluzba(zoo).ProvedRucniZalohu());
                     break;
                 case '7':
                     NastavitExterniZalohu();
