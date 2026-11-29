@@ -14,15 +14,18 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         public SpravceZvirat(Zoo zoo)
         {
             this.zoo = zoo;
-            this.zoo.Zvirata.Nacti(); // Načtení evidence zvířat
         }
 
-        /// <summary>
-        /// Vrátí kolekci všech zvířat v evidenci.
-        /// </summary>
-        public IReadOnlyList<Zvire> ZiskejZvirata()
+        private static ZvirePrehledDto MapujNaPrehledDto(Zvire zvire)
         {
-            return zoo.Zvirata.Zvirata;
+            return new ZvirePrehledDto
+            {
+                Id = zvire.Id,
+                Nazev = zvire.Nazev,
+                DatumNarozeni = zvire.DatumNarozeni,
+                Vek = zvire.Vek,
+                Vaha = zvire.Vaha
+            };
         }
 
         /// <summary>
@@ -30,13 +33,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// </summary>
         public List<ZvirePrehledDto> ZiskejPrehled()
         {
-            return [.. zoo.Zvirata.Zvirata
-                .Select(z => new ZvirePrehledDto
-                {
-                    Nazev = z.Nazev,
-                    Vek = z.Vek,
-                    Vaha = z.Vaha
-                })];
+            return [.. zoo.Zvirata.Zvirata.Select(MapujNaPrehledDto)];
         }
 
         /// <summary>
@@ -66,16 +63,15 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         }
 
         /// <summary>
-        /// Odstraní zvíře z evidence a smaže jeho soubor na disku v rámci transakce.
+        /// Odstraní zvíře podle ID z evidence a smaže jeho soubor na disku v rámci transakce.
         /// </summary>
-        public bool Smazat(Zvire? zvire)
+        public bool Smazat(string id)
         {
-            if (zvire == null)
-                return false;
-
-            int index = zoo.Zvirata.Zvirata.IndexOf(zvire);
+            int index = zoo.Zvirata.Zvirata.FindIndex(z => z.Id == id);
             if (index < 0)
                 return false;
+
+            Zvire zvire = zoo.Zvirata.Zvirata[index];
 
             return Transakce.ProvedSUlozenim(
                 akce: () => zoo.Zvirata.Zvirata.RemoveAt(index),
@@ -88,8 +84,9 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Upraví základní údaje o zvířeti (název, narození, váha) a uloží změny v rámci transakce.
         /// </summary>
-        public bool Upravit(Zvire? zvire, UpravaZvireteDto dto)
+        public bool Upravit(UpravaZvireteDto dto)
         {
+            Zvire? zvire = zoo.Zvirata.Zvirata.FirstOrDefault(z => z.Id == dto.Id);
             if (zvire == null)
                 return false;
 
@@ -126,12 +123,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
 
             return [.. zoo.Zvirata.Zvirata
                 .Where(z => z.Nazev.Contains(hledany, StringComparison.CurrentCultureIgnoreCase))
-                .Select(z => new ZvirePrehledDto
-                {
-                    Nazev = z.Nazev,
-                    Vek = z.Vek,
-                    Vaha = z.Vaha
-                })];
+                .Select(MapujNaPrehledDto)];
         }
     }
 }
