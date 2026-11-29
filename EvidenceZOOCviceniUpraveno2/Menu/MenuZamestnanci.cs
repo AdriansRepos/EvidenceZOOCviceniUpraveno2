@@ -4,7 +4,7 @@ using EvidenceZOOCviceniUpraveno2.Logika;
 
 namespace EvidenceZOOCviceniUpraveno2.Menu;
 
-class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
+internal sealed class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
 {
     private readonly SpravceZamestnancu spravceZamestnancu = spravceZamestnancu;
 
@@ -15,14 +15,14 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
         {
             VypisyDoKonzole.VypisHlavickuMenu("MENU ZAMĚSTNANCI");
             VypisyDoKonzole.VypisTeloMenu(
-            "1. Přidat zaměstnance",
-            "2. Vypsat zaměstnance",
-            "3. Smazat zaměstnance",
-            "4. Upravit zaměstnance",
-            "5. Vyhledat zaměstnance",
-            "6. Nastavení číslování zaměstnanců",
-            "7. Děti a partner",
-            "n. Návrat do hlavního menu"
+                "1. Přidat zaměstnance",
+                "2. Vypsat zaměstnance",
+                "3. Smazat zaměstnance",
+                "4. Upravit zaměstnance",
+                "5. Vyhledat zaměstnance",
+                "6. Nastavení číslování zaměstnanců",
+                "7. Děti a partner",
+                "n. Návrat do hlavního menu"
             );
 
             VypisyDoKonzole.VypisVyzvuKZadani();
@@ -59,7 +59,6 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
                     VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání:");
                     break;
             }
-
         } while (volba != 'n');
     }
 
@@ -70,12 +69,12 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
         {
             VypisyDoKonzole.VypisHlavickuMenu("DĚTI A PARTNER");
             VypisyDoKonzole.VypisTeloMenu(
-            "1. Přidat dítě",
-            "2. Upravit dítě",
-            "3. Uložit / upravit partnera",
-            "4. Odebrat dítě",
-            "5. Odebrat partnera",
-            "n. Návrat zpět"
+                "1. Přidat dítě",
+                "2. Upravit dítě",
+                "3. Uložit / upravit partnera",
+                "4. Odebrat dítě",
+                "5. Odebrat partnera",
+                "n. Návrat zpět"
             );
 
             VypisyDoKonzole.VypisVyzvuKZadani();
@@ -106,7 +105,6 @@ class MenuZamestnanci(SpravceZamestnancu spravceZamestnancu)
                     VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání:");
                     break;
             }
-
         } while (volba != 'n');
     }
 }

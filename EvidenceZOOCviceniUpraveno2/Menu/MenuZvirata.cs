@@ -4,7 +4,7 @@ using EvidenceZOOCviceniUpraveno2.Logika;
 
 namespace EvidenceZOOCviceniUpraveno2.Menu;
 
-class MenuZvirata(SpravceZvirat spravceZvirat)
+internal sealed class MenuZvirata(SpravceZvirat spravceZvirat)
 {
     private readonly SpravceZvirat spravceZvirat = spravceZvirat;
 
@@ -48,10 +48,9 @@ class MenuZvirata(SpravceZvirat spravceZvirat)
                 case 'n':
                     break;
                 default:
-                    VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání: ");
+                    VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání:");
                     break;
             }
-
         } while (volba != 'n');
     }
 }

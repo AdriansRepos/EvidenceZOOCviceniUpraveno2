@@ -2,30 +2,30 @@
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Zaloha;
 
-namespace EvidenceZOOCviceniUpraveno2.Menu
-{
-    internal class HlavniMenu(
-        Zoo zoo,
-        MenuZamestnanci menuZamestnanci,
-        MenuZvirata menuZvirata,
-        MenuSklad menuSklad,
-        MenuPokladna menuPokladna,
-        MenuStatistiky menuStatistiky)
-    {
-        private readonly Zoo zoo = zoo;
-        private readonly MenuZamestnanci menuZamestnanci = menuZamestnanci;
-        private readonly MenuZvirata menuZvirata = menuZvirata;
-        private readonly MenuSklad menuSklad = menuSklad;
-        private readonly MenuPokladna menuPokladna = menuPokladna;
-        private readonly MenuStatistiky menuStatistiky = menuStatistiky;
+namespace EvidenceZOOCviceniUpraveno2.Menu;
 
-        public void Zobraz()
+internal sealed class HlavniMenu(
+    Zoo zoo,
+    MenuZvirata menuZvirata,
+    MenuZamestnanci menuZamestnanci,
+    MenuSklad menuSklad,
+    MenuPokladna menuPokladna,
+    MenuStatistiky menuStatistiky)
+{
+    private readonly Zoo zoo = zoo;
+    private readonly MenuZvirata menuZvirata = menuZvirata;
+    private readonly MenuZamestnanci menuZamestnanci = menuZamestnanci;
+    private readonly MenuSklad menuSklad = menuSklad;
+    private readonly MenuPokladna menuPokladna = menuPokladna;
+    private readonly MenuStatistiky menuStatistiky = menuStatistiky;
+
+    public void Zobraz()
+    {
+        char volba;
+        do
         {
-            char volbaMenu;
-            do
-            {
-                VypisyDoKonzole.VypisHlavickuMenu("HLAVNÍ MENU");
-                VypisyDoKonzole.VypisTeloMenu(
+            VypisyDoKonzole.VypisHlavickuMenu("HLAVNÍ MENU");
+            VypisyDoKonzole.VypisTeloMenu(
                 "1. Zvířata",
                 "2. Zaměstnanci",
                 "3. Sklad",
@@ -34,54 +34,51 @@ namespace EvidenceZOOCviceniUpraveno2.Menu
                 "6. Zálohovat teď",
                 "7. Nastavit cestu k externí záloze",
                 "k. Konec programu"
-                );
-                VypisyDoKonzole.VypisVyzvuKZadani();
+            );
 
-                volbaMenu = char.ToLower(Console.ReadKey().KeyChar);
-                Console.WriteLine();
+            VypisyDoKonzole.VypisVyzvuKZadani();
 
-                switch (volbaMenu)
-                {
-                    case '1':
-                        menuZvirata.Zobraz();
-                        break;
+            volba = char.ToLower(Console.ReadKey().KeyChar);
+            Console.WriteLine();
 
-                    case '2':
-                        menuZamestnanci.Zobraz();
-                        break;
-
-                    case '3':
-                        menuSklad.Zobraz();
-                        break;
-
-                    case '4':
-                        menuPokladna.Zobraz();
-                        break;
-
-                    case '5':
-                        menuStatistiky.Zobraz();
-                        break;
-
-                    case '6':
-                        new ZalohovaciSluzba(zoo).ProvedRucniZalohu();
-                        break;
-
-                    case '7':
-                        Console.Write("Zadej cestu k externí záloze (prázdné = vypnout): ");
-                        string cesta = Console.ReadLine()!.Trim();
-                        zoo.Konfigurace.NastavitExterniZalohuCestu(cesta);
-                        VypisyDoKonzole.VypisUspech("Nastavení uloženo.");
-                        break;
-
-                    case 'k':
-                        break;
-
-                    default:
-                        VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání:");
-                        break;
-                }
+            switch (volba)
+            {
+                case '1':
+                    menuZvirata.Zobraz();
+                    break;
+                case '2':
+                    menuZamestnanci.Zobraz();
+                    break;
+                case '3':
+                    menuSklad.Zobraz();
+                    break;
+                case '4':
+                    menuPokladna.Zobraz();
+                    break;
+                case '5':
+                    menuStatistiky.Zobraz();
+                    break;
+                case '6':
+                    new ZalohovaciSluzba(zoo).ProvedRucniZalohu();
+                    break;
+                case '7':
+                    NastavitExterniZalohu();
+                    break;
+                case 'k':
+                    break;
+                default:
+                    VypisyDoKonzole.VypisInformaci("Neplatná volba, opakujte zadání:");
+                    break;
             }
-            while (volbaMenu != 'k');
-        }
+        } while (volba != 'k');
+    }
+
+    private void NastavitExterniZalohu()
+    {
+        Console.Write("Zadej cestu k externí záloze (prázdné = vypnout): ");
+        string cesta = (Console.ReadLine() ?? string.Empty).Trim();
+
+        zoo.Konfigurace.NastavitExterniZalohuCestu(cesta);
+        VypisyDoKonzole.VypisUspech("Nastavení uloženo.");
     }
 }
