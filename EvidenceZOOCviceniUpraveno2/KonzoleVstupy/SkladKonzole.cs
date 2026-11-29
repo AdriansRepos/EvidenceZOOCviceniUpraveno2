@@ -68,7 +68,7 @@ internal static class SkladKonzole
 
     public static void Naskladnit(SpravceSkladu spravceSkladu)
     {
-        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky k naskladnění");
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => $"{p.Cislo} - {p.Nazev}", "položky k naskladnění");
         if (polozka == null)
             return;
 
@@ -77,7 +77,7 @@ internal static class SkladKonzole
             double pridat = UpravaVstupu.ZeptejSeAUprav(
                 0.0, "množství k naskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
 
-            if (spravceSkladu.Naskladnit(polozka.Nazev, pridat))
+            if (spravceSkladu.Naskladnit(polozka.Cislo, pridat))
                 VypisyDoKonzole.VypisUspech($"Naskladněno {pridat} {polozka.Jednotka} položky {polozka.Nazev}.");
             else
                 VypisyDoKonzole.VypisVarovani("Naskladnění se nepodařilo.");
@@ -90,7 +90,7 @@ internal static class SkladKonzole
 
     public static void Vyskladnit(SpravceSkladu spravceSkladu)
     {
-        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky k vyskladnění");
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => $"{p.Cislo} - {p.Nazev}", "položky k vyskladnění");
         if (polozka == null)
             return;
 
@@ -99,7 +99,7 @@ internal static class SkladKonzole
             double odebrat = UpravaVstupu.ZeptejSeAUprav(
                 0.0, "množství k vyskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
 
-            if (!spravceSkladu.Vyskladnit(polozka.Nazev, odebrat))
+            if (!spravceSkladu.Vyskladnit(polozka.Cislo, odebrat))
             {
                 VypisyDoKonzole.VypisVarovani("Vyskladnění se nepodařilo.");
                 return;
@@ -108,7 +108,7 @@ internal static class SkladKonzole
             VypisyDoKonzole.VypisUspech($"Vyskladněno {odebrat} {polozka.Jednotka} položky {polozka.Nazev}.");
 
             // Upozornění na nízký stav po odebrání
-            var aktualni = spravceSkladu.NajdiPolozku(polozka.Nazev);
+            var aktualni = spravceSkladu.NajdiPolozku(polozka.Cislo);
             if (aktualni is { JeDochazejici: true })
             {
                 VypisyDoKonzole.VypisInformaci(
@@ -123,11 +123,11 @@ internal static class SkladKonzole
 
     public static void Smazat(SpravceSkladu spravceSkladu)
     {
-        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky ke smazání");
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => $"{p.Cislo} - {p.Nazev}", "položky ke smazání");
         if (polozka == null)
             return;
 
-        if (spravceSkladu.Smazat(polozka.Nazev))
+        if (spravceSkladu.Smazat(polozka.Cislo))
             VypisyDoKonzole.VypisInformaci($"Položka {polozka.Nazev} byla smazána.");
         else
             VypisyDoKonzole.VypisVarovani("Položku se nepodařilo smazat.");
@@ -148,6 +148,49 @@ internal static class SkladKonzole
         foreach (var polozka in dochazejici)
         {
             SkladVypisy.VypisDochazejiciPolozku(polozka);
+        }
+    }
+
+    public static void NastavitCislovani(SpravceSkladu spravceSkladu)
+    {
+        Console.WriteLine("NASTAVENÍ ČÍSLOVÁNÍ SKLADOVÝCH POLOŽEK");
+
+        var aktualni = spravceSkladu.VratNastaveniCislovani();
+        Console.WriteLine($"Aktuální ukázka dalšího čísla: {spravceSkladu.UkazkaDalsihoCisla()}");
+
+        try
+        {
+            string prefix = UpravaVstupu.ZeptejSeAUprav(
+                aktualni.Prefix,
+                "prefix (prázdný = jen čísla, např. S- = písmena a čísla)",
+                v => v,
+                s => s);
+
+            int pocetCislic = UpravaVstupu.ZeptejSeAUprav(
+                aktualni.PocetCislic,
+                "počet číslic",
+                v => v.ToString(),
+                s => int.Parse(s));
+
+            long posledniCislo = UpravaVstupu.ZeptejSeAUprav(
+                aktualni.PosledniCislo,
+                "poslední vydané číslo (další položka dostane o 1 vyšší)",
+                v => v.ToString(),
+                s => long.Parse(s));
+
+            NastaveniCislovaniSkladuDto dto = new()
+            {
+                Prefix = prefix,
+                PocetCislic = pocetCislic,
+                PosledniCislo = posledniCislo
+            };
+
+            string dalsiCislo = spravceSkladu.UlozNastaveniCislovani(dto);
+            VypisyDoKonzole.VypisUspech($"Nastavení uloženo. Další vydané číslo bude: {dalsiCislo}");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při ukládání nastavení číslování: {ex.Message}");
         }
     }
 
