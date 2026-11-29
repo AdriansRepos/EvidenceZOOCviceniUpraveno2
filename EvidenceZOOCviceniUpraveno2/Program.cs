@@ -4,6 +4,7 @@ using EvidenceZOOCviceniUpraveno2.Logika;
 using EvidenceZOOCviceniUpraveno2.Menu;
 using EvidenceZOOCviceniUpraveno2.Zaloha;
 
+// === INICIALIZACE ===
 string korenovaSlozka = KonfiguraceRepository.NactiNeboSeZeptejNaCesty();
 Zoo zoo = new(korenovaSlozka);
 
@@ -12,24 +13,28 @@ Zoo zoo = new(korenovaSlozka);
 new ArchivacniSluzba(zoo).ZkontrolujRocniArchivaci();
 zoo.Konfigurace.NactiExterniZalohuCestu();
 
-zoo.Zamestnanci.Nacti();
+// === NAČTENÍ DAT ===
+// Jediné místo, kde se data načítají z disku. Správci ani menu už nenačítají nic sama.
 zoo.Zvirata.Nacti();
+zoo.Zamestnanci.Nacti();
 zoo.Sklad.Nacti();
 zoo.Pokladna.Nacti();
 zoo.Logy.Nacti();
 
-SpravceZamestnancu spravceZamestnancu = new(zoo);
+// === LOGIKA ===
 SpravceZvirat spravceZvirat = new(zoo);
+SpravceZamestnancu spravceZamestnancu = new(zoo);
 SpravceSkladu spravceSkladu = new(zoo);
 SpravcePokladny spravcePokladny = new(zoo);
 Statistiky statistiky = new(zoo);
 
-MenuZamestnanci menuZamestnanci = new(spravceZamestnancu);
+// === MENU ===
 MenuZvirata menuZvirata = new(spravceZvirat);
+MenuZamestnanci menuZamestnanci = new(spravceZamestnancu);
 MenuSklad menuSklad = new(spravceSkladu);
 MenuPokladna menuPokladna = new(spravcePokladny);
 MenuStatistiky menuStatistiky = new(statistiky);
 
 // === SPUŠTĚNÍ APLIKACE ===
-HlavniMenu hlavniMenu = new(zoo, menuZamestnanci, menuZvirata, menuSklad, menuPokladna, menuStatistiky);
+HlavniMenu hlavniMenu = new(zoo, menuZvirata, menuZamestnanci, menuSklad, menuPokladna, menuStatistiky);
 hlavniMenu.Zobraz();
