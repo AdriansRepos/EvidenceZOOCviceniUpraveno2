@@ -2,7 +2,7 @@
 
 namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 
-internal class ZamestnanecVytvoreniDto
+internal sealed class ZamestnanecVytvoreniDto
 {
     public string Jmeno { get; set; } = string.Empty; 
     public string Prijmeni { get; set; } = string.Empty;
