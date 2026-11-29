@@ -12,7 +12,7 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
     [method: JsonConstructor]
     class PokladniPohyb(PokladniTypPohybu typPohybu, TypVstupenky typVstupenky,
         int pocetKusu, int pocetDospelych, int pocetDeti,
-        decimal castka, DateTime datumCas) : IPohyb
+        decimal castka, DateTime datumCas, List<string>? cislaVstupenek) : IPohyb
     {
         /// <summary> Typ operace (příjem za prodej / výdaj za storno). </summary>
         [JsonPropertyName("typPohybu")]
@@ -49,6 +49,13 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
         public DateTime DatumCas { get; internal set; } = datumCas;
 
         /// <summary>
+        /// Unikátní čísla vstupenek, kterých se pohyb týká. U prodeje jde o všechny prodané vstupenky,
+        /// u storna o stornovanou vstupenku.
+        /// </summary>
+        [JsonPropertyName("cislaVstupenek")]
+        public List<string> CislaVstupenek { get; internal set; } = cislaVstupenek ?? [];
+
+        /// <summary>
         /// Vrátí formátovaný přehlední řetězec pohybu včetně popisků a výpočtu kusů.
         /// </summary>
         public string Popis()
@@ -61,7 +68,18 @@ namespace EvidenceZOOCviceniUpraveno2.Entity
                 ? $"{PocetDospelych} dosp. + {PocetDeti} dětí"
                 : $"{PocetKusu}×";
 
-            return $"{typText}: {vstupenkaText} ({mnozstviText}) – {Castka:0.##} Kč";
+            return $"{typText}: {vstupenkaText} ({mnozstviText}) – {Castka:0.##} Kč{FormatujCisla()}";
+        }
+
+        /// <summary> Vrátí čísla vstupenek pohybu jako jedno číslo, nebo rozsah od–do. </summary>
+        private string FormatujCisla()
+        {
+            return CislaVstupenek.Count switch
+            {
+                0 => string.Empty,
+                1 => $" · č. {CislaVstupenek[0]}",
+                _ => $" · č. {CislaVstupenek[0]} – {CislaVstupenek[^1]}"
+            };
         }
 
         /// <summary> Vrátí datum a čas s popisem transakce zarovnaným do bloku. </summary>
