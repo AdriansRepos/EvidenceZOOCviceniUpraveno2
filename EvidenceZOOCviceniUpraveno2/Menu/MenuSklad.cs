@@ -1,4 +1,5 @@
 ﻿using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
 using EvidenceZOOCviceniUpraveno2.Logika;
 
 namespace EvidenceZOOCviceniUpraveno2.Menu;
@@ -32,25 +33,25 @@ internal sealed class MenuSklad(SpravceSkladu spravceSkladu)
             switch (volba)
             {
                 case '1':
-                    spravceSkladu.PridatPolozku();
+                    SkladKonzole.Pridat(spravceSkladu);
                     break;
                 case '2':
-                    spravceSkladu.Vypis();
+                    SkladKonzole.Vypis(spravceSkladu);
                     break;
                 case '3':
-                    spravceSkladu.Naskladnit();
+                    SkladKonzole.Naskladnit(spravceSkladu);
                     break;
                 case '4':
-                    spravceSkladu.Vyskladnit();
+                    SkladKonzole.Vyskladnit(spravceSkladu);
                     break;
                 case '5':
-                    spravceSkladu.Smazat();
+                    SkladKonzole.Smazat(spravceSkladu);
                     break;
                 case '6':
-                    spravceSkladu.VypisDochazejici();
+                    SkladKonzole.VypisDochazejici(spravceSkladu);
                     break;
                 case '7':
-                    spravceSkladu.VypisPohybyInventura();
+                    SkladKonzole.VypisPohyby(spravceSkladu);
                     break;
                 case 'n':
                     break;
