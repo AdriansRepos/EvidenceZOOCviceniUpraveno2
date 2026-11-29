@@ -1,10 +1,9 @@
-﻿using EvidenceZOOCviceniUpraveno2.Entity;
-using EvidenceZOOCviceniUpraveno2.Enumy;
+﻿using EvidenceZOOCviceniUpraveno2.Enumy;
 using InputHelper;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace EvidenceZOOCviceniUpraveno2.Data
+namespace EvidenceZOOCviceniUpraveno2.Entity
 {
     /// <summary>
     /// Reprezentuje zaměstnance ZOO včetně osobních, kontaktních a mzdových údajů,
@@ -152,7 +151,7 @@ namespace EvidenceZOOCviceniUpraveno2.Data
         /// <summary> Úprava PSČ na jednotný tvar 5 číslic s mezerou uprostřed. </summary>
         private static string NormalizujPsc(string vstup)
         {
-            // Extrakce pouze číselných znaků ze vstupu
+            // Extrakce pouze číselných znaků ze vstupu[cite: 18]
             string cisliceJen = new([.. vstup.Where(char.IsDigit)]);
 
             // Vloží mezeru za 3. číslici, pokud řetězec obsahuje standardních 5 čísel
