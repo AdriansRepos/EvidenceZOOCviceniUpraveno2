@@ -1,4 +1,5 @@
-﻿namespace EvidenceZOOCviceniUpraveno2.DTO.ZvirataDTO;
+﻿
+namespace EvidenceZOOCviceniUpraveno2.DTO.ZvirataDTO;
 
 /// <summary>
 /// Data zvířete určená pro výpis a vyhledávání.
