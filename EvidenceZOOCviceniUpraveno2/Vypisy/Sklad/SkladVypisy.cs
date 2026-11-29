@@ -9,20 +9,20 @@ namespace EvidenceZOOCviceniUpraveno2.Vypisy.Sklad
         public static void VypisHlavickuSkladu()
         {
             Console.WriteLine("STAV SKLADU");
-            Console.WriteLine($"\n{"Název",-20} {"Kategorie",-25} {"Množství",8} {"Jednotka",-8}");
-            Console.WriteLine(new string('-', 70));
+            Console.WriteLine($"\n{"Číslo",-10} {"Název",-20} {"Kategorie",-25} {"Množství",8} {"Jednotka",-8}");
+            Console.WriteLine(new string('-', 81));
         }
 
         public static void VypisPolozku(SkladPolozkaPrehledDto polozka)
         {
             Console.WriteLine(
-                $"{polozka.Nazev,-20} {polozka.Kategorie,-25} {polozka.Mnozstvi,8:0.##} {polozka.Jednotka,-8}");
+                $"{polozka.Cislo,-10} {polozka.Nazev,-20} {polozka.Kategorie,-25} {polozka.Mnozstvi,8:0.##} {polozka.Jednotka,-8}");
         }
 
         public static void VypisDochazejiciPolozku(SkladPolozkaPrehledDto polozka)
         {
             VypisyDoKonzole.VypisVarovani(
-                $"{polozka.Nazev,-20} {polozka.Kategorie,-25} {polozka.Mnozstvi,8:0.##} {polozka.Jednotka,-8} " +
+                $"{polozka.Cislo,-10} {polozka.Nazev,-20} {polozka.Kategorie,-25} {polozka.Mnozstvi,8:0.##} {polozka.Jednotka,-8} " +
                 $"(min. {polozka.MinimalniStav:0.##})"
             );
         }
