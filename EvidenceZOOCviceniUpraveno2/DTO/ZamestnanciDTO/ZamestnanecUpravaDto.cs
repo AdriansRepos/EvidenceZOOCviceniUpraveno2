@@ -1,4 +1,6 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Enumy;
+using System;
+using System.Collections.Generic;
 
 namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 

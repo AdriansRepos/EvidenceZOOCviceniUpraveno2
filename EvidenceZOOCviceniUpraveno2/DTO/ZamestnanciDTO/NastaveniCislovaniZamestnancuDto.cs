@@ -1,4 +1,5 @@
-﻿namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
+﻿
+namespace EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 
 internal sealed class NastaveniCislovaniZamestnancuDto
 {
