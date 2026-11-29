@@ -1,0 +1,177 @@
+﻿using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.DTO.SkladDTO;
+using EvidenceZOOCviceniUpraveno2.Enumy;
+using EvidenceZOOCviceniUpraveno2.Logika;
+using EvidenceZOOCviceniUpraveno2.Vypisy.Sklad;
+using PohybHelper;
+using SelectHelper;
+using TextHelper;
+
+namespace EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
+
+internal static class SkladKonzole
+{
+    public static void Pridat(SpravceSkladu spravceSkladu)
+    {
+        try
+        {
+            Console.WriteLine("PŘIDÁNÍ NOVÉ SKLADOVÉ POLOŽKY");
+
+            // Interaktivní načtení dat od uživatele s validací přes UpravaVstupu
+            string nazev = UpravaVstupu.ZeptejSeAUprav("", "název položky", v => v, s => s, jeNove: true);
+
+            Console.WriteLine("Kategorie: 1 = Krmivo, 2 = Pomůcky, 3 = Léky/veterinární materiál");
+            KategoriePolozky kategorie = UpravaVstupu.ZeptejSeAUprav(
+                KategoriePolozky.Krmivo, "kategorie",
+                v => ((int)v + 1).ToString(),
+                s => int.TryParse(s, out int parsed) ? (KategoriePolozky)(parsed - 1) : KategoriePolozky.Krmivo,
+                jeNove: true);
+
+            double mnozstvi = UpravaVstupu.ZeptejSeAUprav(
+                0.0, "počáteční množství", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
+
+            string jednotka = UpravaVstupu.ZeptejSeAUprav(
+                "", "jednotka (kg, l, ks...)", v => v, s => s, jeNove: true);
+
+            double minimalniStav = UpravaVstupu.ZeptejSeAUprav(
+                0.0, "minimální stav pro upozornění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
+
+            NovaSkladPolozkaDto dto = new()
+            {
+                Nazev = nazev,
+                Kategorie = kategorie,
+                Mnozstvi = mnozstvi,
+                Jednotka = jednotka,
+                MinimalniStav = minimalniStav
+            };
+
+            if (spravceSkladu.Pridat(dto))
+                VypisyDoKonzole.VypisUspech("Položka byla úspěšně přidána.");
+            else
+                VypisyDoKonzole.VypisVarovani("Položku se nepodařilo přidat.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při přidávání položky: {ex.Message}");
+        }
+    }
+
+    public static void Vypis(SpravceSkladu spravceSkladu)
+    {
+        SkladVypisy.VypisHlavickuSkladu();
+
+        foreach (var polozka in spravceSkladu.ZiskejPrehled())
+        {
+            SkladVypisy.VypisPolozku(polozka);
+        }
+    }
+
+    public static void Naskladnit(SpravceSkladu spravceSkladu)
+    {
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky k naskladnění");
+        if (polozka == null)
+            return;
+
+        try
+        {
+            double pridat = UpravaVstupu.ZeptejSeAUprav(
+                0.0, "množství k naskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
+
+            if (spravceSkladu.Naskladnit(polozka.Nazev, pridat))
+                VypisyDoKonzole.VypisUspech($"Naskladněno {pridat} {polozka.Jednotka} položky {polozka.Nazev}.");
+            else
+                VypisyDoKonzole.VypisVarovani("Naskladnění se nepodařilo.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při naskladnění: {ex.Message}");
+        }
+    }
+
+    public static void Vyskladnit(SpravceSkladu spravceSkladu)
+    {
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky k vyskladnění");
+        if (polozka == null)
+            return;
+
+        try
+        {
+            double odebrat = UpravaVstupu.ZeptejSeAUprav(
+                0.0, "množství k vyskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
+
+            if (!spravceSkladu.Vyskladnit(polozka.Nazev, odebrat))
+            {
+                VypisyDoKonzole.VypisVarovani("Vyskladnění se nepodařilo.");
+                return;
+            }
+
+            VypisyDoKonzole.VypisUspech($"Vyskladněno {odebrat} {polozka.Jednotka} položky {polozka.Nazev}.");
+
+            // Upozornění na nízký stav po odebrání
+            var aktualni = spravceSkladu.NajdiPolozku(polozka.Nazev);
+            if (aktualni is { JeDochazejici: true })
+            {
+                VypisyDoKonzole.VypisInformaci(
+                    $"Pozor: položka {aktualni.Nazev} dosáhla minimálního stavu ({aktualni.Mnozstvi:0.##} / min. {aktualni.MinimalniStav:0.##}).");
+            }
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při vyskladnění: {ex.Message}");
+        }
+    }
+
+    public static void Smazat(SpravceSkladu spravceSkladu)
+    {
+        var polozka = SelectHelp.VybratPolozku(spravceSkladu.ZiskejPrehled(), p => p.Nazev, "položky ke smazání");
+        if (polozka == null)
+            return;
+
+        if (spravceSkladu.Smazat(polozka.Nazev))
+            VypisyDoKonzole.VypisInformaci($"Položka {polozka.Nazev} byla smazána.");
+        else
+            VypisyDoKonzole.VypisVarovani("Položku se nepodařilo smazat.");
+    }
+
+    public static void VypisDochazejici(SpravceSkladu spravceSkladu)
+    {
+        var dochazejici = spravceSkladu.ZiskejDochazejici();
+
+        if (dochazejici.Count == 0)
+        {
+            VypisyDoKonzole.VypisUspech("Žádné položky momentálně nedochází.");
+            return;
+        }
+
+        VypisyDoKonzole.VypisVarovani("DOCHÁZEJÍCÍ POLOŽKY:");
+
+        foreach (var polozka in dochazejici)
+        {
+            SkladVypisy.VypisDochazejiciPolozku(polozka);
+        }
+    }
+
+    public static void VypisPohyby(SpravceSkladu spravceSkladu)
+    {
+        Console.WriteLine("VÝPIS SKLADOVÝCH POHYBŮ (inventura)");
+
+        var typFiltr = SelectHelp.VybratTypNeboVse<SkladovyTypPohybu>();
+        var vysledek = SelectHelp.VybratRozmeziData(spravceSkladu.ZiskejVsechnyPohyby());
+
+        if (typFiltr != null)
+            vysledek = [.. vysledek.Where(p => p.TypPohybu == typFiltr)];
+
+        if (vysledek.Count == 0)
+        {
+            VypisyDoKonzole.VypisInformaci("Žádné pohyby neodpovídají zadaným kritériím.");
+            return;
+        }
+
+        SkladVypisy.VypisHlavickuPohybu();
+
+        foreach (var pohyb in vysledek.OrderByDescending(p => p.DatumCas))
+        {
+            SkladVypisy.VypisPohyb(pohyb);
+        }
+    }
+}

@@ -1,0 +1,199 @@
+﻿using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO;
+using EvidenceZOOCviceniUpraveno2.Enumy;
+using EvidenceZOOCviceniUpraveno2.Logika;
+using EvidenceZOOCviceniUpraveno2.Vypisy.Pokladna;
+using PohybHelper;
+using SelectHelper;
+using TextHelper;
+
+namespace EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
+
+internal static class PokladnaKonzole
+{
+    public static void ProdatVstupenku(SpravcePokladny spravcePokladny)
+    {
+        Console.WriteLine("PRODEJ VSTUPENKY");
+        Console.WriteLine("Vyber kategorii vstupenky:");
+        var typVstupenky = SelectHelp.VybratTypNeboVse<TypVstupenky>();
+
+        if (typVstupenky == null)
+        {
+            VypisyDoKonzole.VypisInformaci("Musíte vybrat konkrétní typ vstupenky.");
+            return;
+        }
+
+        try
+        {
+            TypVstupenky typ = typVstupenky.Value;
+            int pocetKusu = 0;
+            int pocetDospelych = 0;
+            int pocetDeti = 0;
+
+            switch (typ)
+            {
+                case TypVstupenky.Detska:
+                case TypVstupenky.Dospela:
+                case TypVstupenky.ZTP:
+                case TypVstupenky.Duchodce:
+                    pocetKusu = UpravaVstupu.ZeptejSeAUprav(
+                        1, "počet kusů", v => v.ToString(), s => int.Parse(s), jeNove: true);
+                    break;
+
+                case TypVstupenky.RodinaUplna:
+                case TypVstupenky.RodinaNeuplna:
+                    pocetKusu = 1;
+                    pocetDospelych = typ == TypVstupenky.RodinaUplna ? 2 : 1;
+                    pocetDeti = UpravaVstupu.ZeptejSeAUprav(
+                        0, "počet dětí", v => v.ToString(), s => int.Parse(s), jeNove: true);
+                    break;
+
+                case TypVstupenky.Skupina:
+                    pocetKusu = 1;
+                    pocetDospelych = UpravaVstupu.ZeptejSeAUprav(
+                        0, "počet dospělých ve skupině", v => v.ToString(), s => int.Parse(s), jeNove: true);
+                    pocetDeti = UpravaVstupu.ZeptejSeAUprav(
+                        0, "počet dětí ve skupině", v => v.ToString(), s => int.Parse(s), jeNove: true);
+                    break;
+            }
+
+            ProdejVstupenkyDto dto = new()
+            {
+                Typ = typ,
+                PocetKusu = pocetKusu,
+                PocetDospelych = pocetDospelych,
+                PocetDeti = pocetDeti
+            };
+
+            var prodej = spravcePokladny.ProdatVstupenku(dto);
+
+            if (prodej != null)
+                VypisyDoKonzole.VypisUspech($"Prodáno. Celková částka: {prodej.Castka:0.##} Kč");
+            else
+                VypisyDoKonzole.VypisVarovani("Vstupenku se nepodařilo prodat.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při prodeji vstupenky: {ex.Message}");
+        }
+    }
+
+    public static void StornovatVstupenku(SpravcePokladny spravcePokladny)
+    {
+        Console.WriteLine("STORNO VSTUPENKY");
+
+        var prodeje = spravcePokladny.ZiskejProdejeProStorno();
+        if (prodeje.Count == 0)
+        {
+            VypisyDoKonzole.VypisInformaci("Žádné prodeje ke stornování.");
+            return;
+        }
+
+        var vybrany = SelectHelp.VybratPolozku(prodeje, p => p.PopisPohybu, "prodeje ke stornování");
+        if (vybrany == null)
+            return;
+
+        try
+        {
+            var storno = spravcePokladny.StornovatVstupenku(vybrany);
+
+            if (storno != null)
+                VypisyDoKonzole.VypisInformaci($"Stornováno: {storno.PopisPohybu}");
+            else
+                VypisyDoKonzole.VypisVarovani("Vstupenku se nepodařilo stornovat.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při stornu vstupenky: {ex.Message}");
+        }
+    }
+
+    public static void UpravitCenik(SpravcePokladny spravcePokladny)
+    {
+        Console.WriteLine("ÚPRAVA CENÍKU");
+        var cenik = spravcePokladny.ZiskejCenik();
+
+        try
+        {
+            decimal novaDetska = UpravaVstupu.ZeptejSeAUprav(
+                cenik.CenaDetska, "cena dětské vstupenky", v => v.ToString(), s => decimal.Parse(s));
+
+            decimal novaDospela = UpravaVstupu.ZeptejSeAUprav(
+                cenik.CenaDospela, "cena dospělé vstupenky", v => v.ToString(), s => decimal.Parse(s));
+
+            decimal novaZTP = UpravaVstupu.ZeptejSeAUprav(
+                cenik.CenaZTP, "cena ZTP vstupenky", v => v.ToString(), s => decimal.Parse(s));
+
+            decimal novaDuchodce = UpravaVstupu.ZeptejSeAUprav(
+                cenik.CenaDuchodce, "cena vstupenky pro důchodce", v => v.ToString(), s => decimal.Parse(s));
+
+            decimal novaSlevaRodina = UpravaVstupu.ZeptejSeAUprav(
+                cenik.SlevaRodinaProcenta, "sleva na rodinnou vstupenku (%)", v => v.ToString(), s => decimal.Parse(s));
+
+            decimal novaSlevaSkupina = UpravaVstupu.ZeptejSeAUprav(
+                cenik.SlevaSkupinaProcenta, "sleva na skupinovou vstupenku (%)", v => v.ToString(), s => decimal.Parse(s));
+
+            CenikDto dto = new()
+            {
+                CenaDetska = novaDetska,
+                CenaDospela = novaDospela,
+                CenaZTP = novaZTP,
+                CenaDuchodce = novaDuchodce,
+                SlevaRodinaProcenta = novaSlevaRodina,
+                SlevaSkupinaProcenta = novaSlevaSkupina
+            };
+
+            spravcePokladny.UpravCenik(dto);
+            VypisyDoKonzole.VypisUspech("Ceník byl upraven.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Chyba při úpravě ceníku: {ex.Message}");
+        }
+    }
+
+    public static void DenniUzaverka(SpravcePokladny spravcePokladny)
+    {
+        Console.WriteLine("DENNÍ UZÁVĚRKA");
+
+        var dnesniPohyby = spravcePokladny.ZiskejDnesniPohyby();
+
+        if (dnesniPohyby.Count == 0)
+        {
+            VypisyDoKonzole.VypisInformaci("Dnes zatím neproběhly žádné pokladní pohyby.");
+            return;
+        }
+
+        PokladnaVypisy.VypisUzaverku(dnesniPohyby, $"Uzávěrka za {DateTime.Today:d.M.yyyy}");
+    }
+
+    public static void VypisPohyby(SpravcePokladny spravcePokladny)
+    {
+        Console.WriteLine("VÝPIS POKLADNÍCH POHYBŮ");
+
+        var typFiltr = SelectHelp.VybratTypNeboVse<PokladniTypPohybu>();
+        var vsechnyPohyby = spravcePokladny.ZiskejVsechnyPohyby();
+        var vysledek = SelectHelp.VybratRozmeziData(vsechnyPohyby);
+
+        // Aplikace volitelného filtru dle typu pohybu (Prodej/Storno)
+        if (typFiltr != null)
+            vysledek = [.. vysledek.Where(p => p.TypPohybu == typFiltr)];
+
+        if (vysledek.Count == 0)
+        {
+            VypisyDoKonzole.VypisInformaci("Žádné pohyby neodpovídají zadaným kritériím.");
+            return;
+        }
+
+        // Výpis agregovaného souhrnu
+        PokladnaVypisy.VypisUzaverku(vysledek, "Souhrn za zvolené období");
+
+        // Detailní řádkový výpis jednotlivých pohybů
+        Console.WriteLine();
+        VypisyDoKonzole.VypisZvyrazneni("PODROBNÝ VÝPIS:");
+        foreach (var pohyb in vysledek.OrderByDescending(p => p.DatumCas))
+        {
+            PokladnaVypisy.VypisJedenPohyb(pohyb);
+        }
+    }
+}
