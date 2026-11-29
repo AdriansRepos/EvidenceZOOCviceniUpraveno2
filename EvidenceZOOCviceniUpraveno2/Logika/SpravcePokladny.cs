@@ -1,13 +1,13 @@
-﻿using PohybHelper;
-using EvidenceZOOCviceniUpraveno2.Enumy;
+﻿using EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
-using EvidenceZOOCviceniUpraveno2.Vypisy.Pokladna;
-using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.Enumy;
+using PohybHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Logika
 {
     /// <summary>
     /// Třída SpravcePokladny zajišťuje kompletní logiku prodeje, storna a úpravy ceníku.
+    /// Neobsahuje žádný vstup ani výstup do konzole.
     /// Využívá primární konstruktor C# pro předání instance zOO.
     /// </summary>
     internal class SpravcePokladny(Zoo zoo)
@@ -15,42 +15,87 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         // Uložení odkazu na hlavní objekt Zoo pro přístup k datům pokladny a logům
         private readonly Zoo zoo = zoo;
 
+        private static PokladniPohybPrehledDto MapujPohyb(PokladniPohyb pohyb)
+        {
+            return new PokladniPohybPrehledDto
+            {
+                TypPohybu = pohyb.TypPohybu,
+                TypVstupenky = pohyb.TypVstupenky,
+                PocetKusu = pohyb.PocetKusu,
+                PocetDospelych = pohyb.PocetDospelych,
+                PocetDeti = pohyb.PocetDeti,
+                Castka = pohyb.Castka,
+                DatumCas = pohyb.DatumCas,
+                PopisPohybu = pohyb.Popis()
+            };
+        }
+
         /// <summary>
         /// Vrací aktuálně platný ceník vstupenek.
         /// </summary>
-        public Cenik ZiskejCenik() => zoo.Pokladna.Cenik;
+        public CenikDto ZiskejCenik()
+        {
+            var cenik = zoo.Pokladna.Cenik;
+
+            return new CenikDto
+            {
+                CenaDetska = cenik.CenaDetska,
+                CenaDospela = cenik.CenaDospela,
+                CenaZTP = cenik.CenaZTP,
+                CenaDuchodce = cenik.CenaDuchodce,
+                SlevaRodinaProcenta = cenik.SlevaRodinaProcenta,
+                SlevaSkupinaProcenta = cenik.SlevaSkupinaProcenta
+            };
+        }
 
         /// <summary>
         /// Vrací kompletní seznam všech pokladních pohybů (prodejů i storn).
         /// </summary>
-        public List<PokladniPohyb> ZiskejVsechnyPohyby() => zoo.Pokladna.PokladniPohyby;
+        public List<PokladniPohybPrehledDto> ZiskejVsechnyPohyby()
+        {
+            return [.. zoo.Pokladna.PokladniPohyby.Select(MapujPohyb)];
+        }
 
         /// <summary>
         /// Vyfiltruje a vrátí pouze prodejní pohyby seřazené od nejnovějšího pro potřeby stornování.
         /// </summary>
-        public List<PokladniPohyb> ZiskejProdejeProStorno()
+        public List<PokladniPohybPrehledDto> ZiskejProdejeProStorno()
         {
             return [.. zoo.Pokladna.PokladniPohyby
                 .Where(p => p.TypPohybu == PokladniTypPohybu.Prodej)
-                .OrderByDescending(p => p.DatumCas)];
+                .OrderByDescending(p => p.DatumCas)
+                .Select(MapujPohyb)];
+        }
+
+        /// <summary>
+        /// Vrací pokladní pohyby za aktuální kalendářní den (podklad pro denní uzávěrku).
+        /// </summary>
+        public List<PokladniPohybPrehledDto> ZiskejDnesniPohyby()
+        {
+            return [.. zoo.Pokladna.PokladniPohyby
+                .Where(p => p.DatumCas.Date == DateTime.Today)
+                .Select(MapujPohyb)];
         }
 
         /// <summary>
         /// Provede výpočet ceny, vytvoří pohyb a bezpečně jej uloží přes transakci.
         /// </summary>
-        public void ProdatVstupenku(TypVstupenky typ, int pocetKusu, int pocetDospelych, int pocetDeti)
+        /// <returns>Vytvořený prodejní pohyb, nebo null, pokud se uložení nezdařilo.</returns>
+        public PokladniPohybPrehledDto? ProdatVstupenku(ProdejVstupenkyDto dto)
         {
+            TypVstupenky typ = dto.Typ;
+
             // Výpočet jednotkové ceny podle ceníku a věkového složení
-            decimal jednotkovaCena = VypocetCenyVstupenky.Vypocitej(typ, zoo.Pokladna.Cenik, pocetDospelych, pocetDeti);
-            
+            decimal jednotkovaCena = VypocetCenyVstupenky.Vypocitej(typ, zoo.Pokladna.Cenik, dto.PocetDospelych, dto.PocetDeti);
+
             // U jednorázových typů násobíme počtem kusů, u rodinných/skupinových platí částka za celek
             decimal celkovaCastka = typ is TypVstupenky.Detska or TypVstupenky.Dospela or TypVstupenky.ZTP or TypVstupenky.Duchodce
-                ? jednotkovaCena * pocetKusu
+                ? jednotkovaCena * dto.PocetKusu
                 : jednotkovaCena;
 
             // Vytvoření nové položky pokladního pohybu
             var pohyb = new PokladniPohyb(
-                PokladniTypPohybu.Prodej, typ, pocetKusu, pocetDospelych, pocetDeti,
+                PokladniTypPohybu.Prodej, typ, dto.PocetKusu, dto.PocetDospelych, dto.PocetDeti,
                 celkovaCastka, DateTime.Now);
 
             // Provedení zápisu do paměti a uložení na disk s automatickým rollbackem při chybě
@@ -60,27 +105,33 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Pokladna.UlozPokladnu,
                 popisOperace: "prodej vstupenky");
 
-            if (uspech)
-            {
-                // Zápis záznamu o prodeji do auditního logu
-                zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Pokladna", TypAkce.Pridano, pohyb.Popis(),
-                    novaHodnota: $"{celkovaCastka:0.##} Kč"));
+            if (!uspech)
+                return null;
 
-                VypisyDoKonzole.VypisUspech($"Prodáno. Celková částka: {celkovaCastka:0.##} Kč");                
-            }
+            // Zápis záznamu o prodeji do auditního logu
+            zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
+                "Pokladna", TypAkce.Pridano, pohyb.Popis(),
+                novaHodnota: $"{celkovaCastka:0.##} Kč"));
+
+            return MapujPohyb(pohyb);
         }
 
         /// <summary>
-        /// Provede storno vybraného pokladního pohybu.
+        /// Provede storno vybraného prodeje. Prodej se v evidenci hledá podle data a času prodeje.
         /// </summary>
-        public void StornovatVstupenku(PokladniPohyb vybrany)
+        /// <exception cref="InvalidOperationException">Prodej ke stornování nebyl nalezen.</exception>
+        /// <returns>Vytvořený storno pohyb, nebo null, pokud se uložení nezdařilo.</returns>
+        public PokladniPohybPrehledDto? StornovatVstupenku(PokladniPohybPrehledDto prodej)
         {
+            var puvodni = zoo.Pokladna.PokladniPohyby
+                .FirstOrDefault(p => p.TypPohybu == PokladniTypPohybu.Prodej && p.DatumCas == prodej.DatumCas)
+                ?? throw new InvalidOperationException("Prodej ke stornování nebyl nalezen.");
+
             // Vytvoření storno pohybu kopírujícího parametry původního prodeje
             var storno = new PokladniPohyb(
-                PokladniTypPohybu.Storno, vybrany.TypVstupenky,
-                vybrany.PocetKusu, vybrany.PocetDospelych, vybrany.PocetDeti,
-                vybrany.Castka, DateTime.Now);
+                PokladniTypPohybu.Storno, puvodni.TypVstupenky,
+                puvodni.PocetKusu, puvodni.PocetDospelych, puvodni.PocetDeti,
+                puvodni.Castka, DateTime.Now);
 
             // Transakční uložení storno záznamu
             bool uspech = Transakce.ProvedSUlozenim(
@@ -89,21 +140,21 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Pokladna.UlozPokladnu,
                 popisOperace: "storno vstupenky");
 
-            if (uspech)
-            {
-                // Auditování stornované transakce
-                zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                    "Pokladna", TypAkce.Pridano, $"Storno: {storno.Popis()}",
-                    puvodniHodnota: $"{storno.Castka:0.##} Kč"));
+            if (!uspech)
+                return null;
 
-                VypisyDoKonzole.VypisInformaci($"Stornováno: {storno.Popis()}");                
-            }
+            // Auditování stornované transakce
+            zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
+                "Pokladna", TypAkce.Pridano, $"Storno: {storno.Popis()}",
+                puvodniHodnota: $"{storno.Castka:0.##} Kč"));
+
+            return MapujPohyb(storno);
         }
 
         /// <summary>
         /// Aktualizuje nastavení ceníku a zaznamená případné změny cen do auditu.
         /// </summary>
-        public void UpravCenik(decimal detska, decimal dospela, decimal ztp, decimal duchodce, decimal slevaRodina, decimal slevaSkupina)
+        public void UpravCenik(CenikDto dto)
         {
             var cenik = zoo.Pokladna.Cenik;
 
@@ -116,12 +167,12 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             decimal puvodniSlevaSkupina = cenik.SlevaSkupinaProcenta;
 
             // Nastavení nových hodnot
-            cenik.CenaDetska = detska;
-            cenik.CenaDospela = dospela;
-            cenik.CenaZTP = ztp;
-            cenik.CenaDuchodce = duchodce;
-            cenik.SlevaRodinaProcenta = slevaRodina;
-            cenik.SlevaSkupinaProcenta = slevaSkupina;
+            cenik.CenaDetska = dto.CenaDetska;
+            cenik.CenaDospela = dto.CenaDospela;
+            cenik.CenaZTP = dto.CenaZTP;
+            cenik.CenaDuchodce = dto.CenaDuchodce;
+            cenik.SlevaRodinaProcenta = dto.SlevaRodinaProcenta;
+            cenik.SlevaSkupinaProcenta = dto.SlevaSkupinaProcenta;
 
             // Uložení upraveného ceníku na disk
             zoo.Pokladna.UlozCenik();
@@ -133,8 +184,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             ZapisZmenuCeniku("cena důchodce", puvodniDuchodce, cenik.CenaDuchodce);
             ZapisZmenuCeniku("sleva rodina %", puvodniSlevaRodina, cenik.SlevaRodinaProcenta);
             ZapisZmenuCeniku("sleva skupina %", puvodniSlevaSkupina, cenik.SlevaSkupinaProcenta);
-
-            VypisyDoKonzole.VypisUspech("Ceník byl upraven.");            
         }
 
         /// <summary>
@@ -147,54 +196,6 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Pokladna – Ceník", TypAkce.Upraveno, popisPolozky,
                     puvodni.ToString("0.##"), nova.ToString("0.##")));
-            }
-        }
-
-        /// <summary>
-        /// Zobrazí dnešní pokladní uzávěrku na základě prodejů za aktuální kalendářní den.
-        /// </summary>
-        public void DenniUzaverka()
-        {
-            Console.WriteLine("DENNÍ UZÁVĚRKA");
-
-            // Filtr transakcí pro dnešní datum
-            var dnesniPohyby = zoo.Pokladna.PokladniPohyby
-                .Where(p => p.DatumCas.Date == DateTime.Today)
-                .ToList();
-
-            if (dnesniPohyby.Count == 0)
-            {                
-                VypisyDoKonzole.VypisInformaci("Dnes zatím neproběhly žádné pokladní pohyby.");                
-                return;
-            }
-
-            PokladnaVypisy.VypisUzaverku(dnesniPohyby, $"Uzávěrka za {DateTime.Today:d.M.yyyy}");
-        }
-
-        /// <summary>
-        /// Statická metoda pro filtraci a výpis pohybů za zvolené období.
-        /// </summary>
-        public static void ZobrazPohybyDlePeriody(List<PokladniPohyb> vysledek, PokladniTypPohybu? typFiltr)
-        {
-            // Aplikace volitelného filtru dle typu pohybu (Prodej/Storno)
-            if (typFiltr != null)
-                vysledek = [.. vysledek.Where(p => p.TypPohybu == typFiltr)];
-
-            if (vysledek.Count == 0)
-            {                
-                VypisyDoKonzole.VypisInformaci("Žádné pohyby neodpovídají zadaným kritériím.");                
-                return;
-            }
-
-            // Výpis agregovaného souhrnu
-            PokladnaVypisy.VypisUzaverku(vysledek, "Souhrn za zvolené období");
-
-            // Detailní řádkový výpis jednotlivých pohybů
-            Console.WriteLine();
-            VypisyDoKonzole.VypisZvyrazneni("PODROBNÝ VÝPIS:");
-            foreach (var pohyb in vysledek.OrderByDescending(p => p.DatumCas))
-            {
-                PokladnaVypisy.VypisJedenPohyb(pohyb);
             }
         }
     }

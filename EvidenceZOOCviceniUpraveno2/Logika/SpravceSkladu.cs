@@ -1,51 +1,93 @@
-﻿using TextHelper;
-using SelectHelper;
-using PohybHelper;
-using EvidenceZOOCviceniUpraveno2.Enumy;
+﻿using EvidenceZOOCviceniUpraveno2.DTO.SkladDTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
-using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.Enumy;
+using PohybHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Logika
 {
     /// <summary>
     /// Spravuje skladové zásoby, naskladnění, vyskladnění a sledování minimálních stavů.
+    /// Neobsahuje žádný vstup ani výstup do konzole. Položka je ve skladu jednoznačně určena názvem.
     /// </summary>
-    class SpravceSkladu
+    class SpravceSkladu(Zoo zoo)
     {
-        private readonly Zoo zoo;
+        private readonly Zoo zoo = zoo;
 
-        public SpravceSkladu(Zoo zoo)
+        private static SkladPolozkaPrehledDto MapujPolozku(SkladovaPolozka polozka)
         {
-            this.zoo = zoo;
+            return new SkladPolozkaPrehledDto
+            {
+                Nazev = polozka.Nazev,
+                Kategorie = polozka.Kategorie,
+                Mnozstvi = polozka.Mnozstvi,
+                Jednotka = polozka.Jednotka,
+                MinimalniStav = polozka.MinimalniStav,
+                JeDochazejici = polozka.JeDochazejici
+            };
+        }
+
+        private static SkladovyPohybPrehledDto MapujPohyb(SkladovyPohyb pohyb)
+        {
+            return new SkladovyPohybPrehledDto
+            {
+                NazevPolozky = pohyb.NazevPolozky,
+                TypPohybu = pohyb.TypPohybu,
+                Mnozstvi = pohyb.Mnozstvi,
+                DatumCas = pohyb.DatumCas,
+                PopisPohybu = pohyb.Popis()
+            };
+        }
+
+        private SkladovaPolozka? NajdiPolozkuPodleNazvu(string nazev)
+        {
+            return zoo.Sklad.Sklad.FirstOrDefault(
+                p => string.Equals(p.Nazev, nazev, StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        /// <summary>
+        /// Vrátí přehled všech položek na skladě.
+        /// </summary>
+        public List<SkladPolozkaPrehledDto> ZiskejPrehled()
+        {
+            return [.. zoo.Sklad.Sklad.Select(MapujPolozku)];
+        }
+
+        /// <summary>
+        /// Vrátí pouze ty položky, jejichž aktuální množství je nižší nebo rovno minimálnímu stavu.
+        /// </summary>
+        public List<SkladPolozkaPrehledDto> ZiskejDochazejici()
+        {
+            return [.. zoo.Sklad.Sklad.Where(p => p.JeDochazejici).Select(MapujPolozku)];
+        }
+
+        /// <summary>
+        /// Vrátí aktuální stav položky podle názvu, nebo null, pokud taková položka neexistuje.
+        /// </summary>
+        public SkladPolozkaPrehledDto? NajdiPolozku(string nazev)
+        {
+            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            return polozka == null ? null : MapujPolozku(polozka);
+        }
+
+        /// <summary>
+        /// Vrátí historii všech skladových pohybů.
+        /// </summary>
+        public List<SkladovyPohybPrehledDto> ZiskejVsechnyPohyby()
+        {
+            return [.. zoo.Sklad.SkladovaHistorie.Select(MapujPohyb)];
         }
 
         /// <summary>
         /// Zadá do systému novou skladovou položku.
         /// </summary>
-        public void PridatPolozku()
+        /// <exception cref="InvalidOperationException">Položka se stejným názvem už ve skladu existuje.</exception>
+        /// <returns>True, pokud byla položka přidána a uložena; jinak false.</returns>
+        public bool Pridat(NovaSkladPolozkaDto dto)
         {
-            Console.WriteLine("PŘIDÁNÍ NOVÉ SKLADOVÉ POLOŽKY");
+            var novaPolozka = new SkladovaPolozka(dto.Nazev, dto.Kategorie, dto.Mnozstvi, dto.Jednotka, dto.MinimalniStav);
 
-            // Interaktivní načtení dat od uživatele s validací přes UpravaVstupu
-            string nazev = UpravaVstupu.ZeptejSeAUprav("", "název položky", v => v, s => s, jeNove: true);
-
-            Console.WriteLine("Kategorie: 1 = Krmivo, 2 = Pomůcky, 3 = Léky/veterinární materiál");
-            KategoriePolozky kategorie = UpravaVstupu.ZeptejSeAUprav(
-                KategoriePolozky.Krmivo, "kategorie",
-                v => ((int)v + 1).ToString(),
-                s => int.TryParse(s, out int parsed) ? (KategoriePolozky)(parsed - 1) : KategoriePolozky.Krmivo,
-                jeNove: true);
-
-            double mnozstvi = UpravaVstupu.ZeptejSeAUprav(
-                0.0, "počáteční množství", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
-
-            string jednotka = UpravaVstupu.ZeptejSeAUprav(
-                "", "jednotka (kg, l, ks...)", v => v, s => s, jeNove: true);
-
-            double minimalniStav = UpravaVstupu.ZeptejSeAUprav(
-                0.0, "minimální stav pro upozornění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
-
-            var novaPolozka = new SkladovaPolozka(nazev, kategorie, mnozstvi, jednotka, minimalniStav);
+            if (NajdiPolozkuPodleNazvu(novaPolozka.Nazev) != null)
+                throw new InvalidOperationException($"Položka '{novaPolozka.Nazev}' už ve skladu existuje.");
 
             // Bezpečné přidání do seznamu a uložení na disk
             bool uspech = Transakce.ProvedSUlozenim(
@@ -60,41 +102,24 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Pridano, novaPolozka.Nazev,
                     novaHodnota: $"{novaPolozka.Mnozstvi:0.##} {novaPolozka.Jednotka}"));
-
-                VypisyDoKonzole.VypisUspech("Položka byla úspěšně přidána.");                
             }
-        }
 
-        /// <summary>
-        /// Vypíše kompletní přehled aktuálních položek na skladě.
-        /// </summary>
-        public void Vypis()
-        {
-            Console.WriteLine("STAV SKLADU");            
-            Console.WriteLine($"\n{"Název",-20} {"Kategorie",-25} {"Množství",8} {"Jednotka",-8}");
-            Console.WriteLine(new string('-', 70));
-
-            foreach (var polozka in zoo.Sklad.Sklad)
-                Console.WriteLine(polozka.VypisPolozku());
+            return uspech;
         }
 
         /// <summary>
         /// Zvýší stav vybrané položky a vytvoří záznam do historie skladových pohybů.
         /// </summary>
-        public void Naskladnit()
+        /// <exception cref="ArgumentException">Množství k naskladnění není větší než 0.</exception>
+        /// <returns>True, pokud bylo naskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
+        public bool Naskladnit(string nazev, double pridat)
         {
-            var polozka = SelectHelp.VybratPolozku(zoo.Sklad.Sklad, p => p.Nazev, "položky k naskladnění");
-            if (polozka == null) 
-                return;
-
-            double pridat = UpravaVstupu.ZeptejSeAUprav(
-                0.0, "množství k naskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
-
             if (pridat <= 0)
-            {                
-                VypisyDoKonzole.VypisVarovani("Množství k naskladnění musí být větší než 0.");                
-                return;
-            }
+                throw new ArgumentException("Množství k naskladnění musí být větší než 0.");
+
+            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            if (polozka == null)
+                return false;
 
             double puvodniMnozstvi = polozka.Mnozstvi;
             var pohyb = new SkladovyPohyb(polozka.Nazev, SkladovyTypPohybu.Naskladneni, pridat, DateTime.Now);
@@ -119,35 +144,30 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} – naskladnění",
                     puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
-                                
-                VypisyDoKonzole.VypisUspech($"Naskladněno {pridat} {polozka.Jednotka} položky {polozka.Nazev}.");                
             }
+
+            return uspech;
         }
 
         /// <summary>
-        /// Snižuje skladovou zásobu a kontroluje pokles pod minimální požadovaný stav.
+        /// Snižuje skladovou zásobu vybrané položky. Upozornění na pokles pod minimální stav
+        /// si volající zjistí přes <see cref="NajdiPolozku"/> (vlastnost JeDochazejici).
         /// </summary>
-        public void Vyskladnit()
+        /// <exception cref="ArgumentException">Množství k vyskladnění není větší než 0.</exception>
+        /// <exception cref="InvalidOperationException">Na skladě není dostatek zásoby.</exception>
+        /// <returns>True, pokud bylo vyskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
+        public bool Vyskladnit(string nazev, double odebrat)
         {
-            var polozka = SelectHelp.VybratPolozku(zoo.Sklad.Sklad, p => p.Nazev, "položky k vyskladnění");
-            if (polozka == null) 
-                return;
-
-            double odebrat = UpravaVstupu.ZeptejSeAUprav(
-                0.0, "množství k vyskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
-
             if (odebrat <= 0)
-            {                
-                VypisyDoKonzole.VypisInformaci("Množství k vyskladnění musí být větší než 0.");                
-                return;
-            }
+                throw new ArgumentException("Množství k vyskladnění musí být větší než 0.");
+
+            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            if (polozka == null)
+                return false;
 
             // Validace dostatečného stavu na skladě
             if (odebrat > polozka.Mnozstvi)
-            {                
-                VypisyDoKonzole.VypisVarovani("Nelze vyskladnit více, než je aktuálně na skladě.");                
-                return;
-            }
+                throw new InvalidOperationException("Nelze vyskladnit více, než je aktuálně na skladě.");
 
             double puvodniMnozstvi = polozka.Mnozstvi;
             var pohyb = new SkladovyPohyb(polozka.Nazev, SkladovyTypPohybu.Vyskladneni, odebrat, DateTime.Now);
@@ -166,30 +186,25 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Sklad.UlozSkladSHistorii,
                 popisOperace: "vyskladnění");
 
-            if (!uspech) 
-                return;
-
-            zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
-                "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} – vyskladnění",
-                puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
-
-            VypisyDoKonzole.VypisUspech($"Vyskladněno {odebrat} {polozka.Jednotka} položky {polozka.Nazev}.");
-            
-            // Upozornění na nízký stav po odebrání
-            if (polozka.JeDochazejici)
-            {                
-                VypisyDoKonzole.VypisInformaci($"Pozor: položka {polozka.Nazev} dosáhla minimálního stavu ({polozka.Mnozstvi:0.##} / min. {polozka.MinimalniStav:0.##}).");                
+            if (uspech)
+            {
+                zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
+                    "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} – vyskladnění",
+                    puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
             }
+
+            return uspech;
         }
 
         /// <summary>
         /// Odstraní položku ze skladu.
         /// </summary>
-        public void Smazat()
+        /// <returns>True, pokud byla položka odstraněna a změna uložena; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
+        public bool Smazat(string nazev)
         {
-            var polozka = SelectHelp.VybratPolozku(zoo.Sklad.Sklad, p => p.Nazev, "položky ke smazání");
-            if (polozka == null) 
-                return;
+            var polozka = NajdiPolozkuPodleNazvu(nazev);
+            if (polozka == null)
+                return false;
 
             bool uspech = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Sklad.Sklad.Remove(polozka),
@@ -202,54 +217,9 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Smazano, polozka.Nazev,
                     puvodniHodnota: $"{polozka.Mnozstvi:0.##} {polozka.Jednotka}"));
-
-                VypisyDoKonzole.VypisInformaci($"Položka {polozka.Nazev} byla smazána.");                
-            }
-        }
-
-        /// <summary>
-        /// Zobrazí pouze ty položky, jejichž aktuální množství je nižší nebo rovno minimálnímu stavu.
-        /// </summary>
-        public void VypisDochazejici()
-        {
-            var dochazejici = zoo.Sklad.Sklad.Where(p => p.JeDochazejici).ToList();
-
-            if (dochazejici.Count == 0)
-            {                
-                VypisyDoKonzole.VypisUspech("Žádné položky momentálně nedochází.");                
-                return;
-            }
-                        
-            VypisyDoKonzole.VypisVarovani("DOCHÁZEJÍCÍ POLOŽKY:");
-            
-            foreach (var polozka in dochazejici)
-                Console.WriteLine(polozka.VypisPolozku());
-        }
-
-        /// <summary>
-        /// Vyhledá a vypíše historii pohybů podle uživatelem zvolených kritérií (typ pohybu, časové rozmezí).
-        /// </summary>
-        public void VypisPohybyInventura()
-        {
-            Console.WriteLine("VÝPIS SKLADOVÝCH POHYBŮ (inventura)");
-
-            var typFiltr = SelectHelp.VybratTypNeboVse<SkladovyTypPohybu>();
-            var vysledek = SelectHelp.VybratRozmeziData(zoo.Sklad.SkladovaHistorie);
-
-            if (typFiltr != null)
-                vysledek = [.. vysledek.Where(p => p.TypPohybu == typFiltr)];
-
-            if (vysledek.Count == 0)
-            {                
-                VypisyDoKonzole.VypisInformaci("Žádné pohyby neodpovídají zadaným kritériím.");                
-                return;
             }
 
-            Console.WriteLine($"{"Datum a čas",-20} {"Popis",-45}");
-            Console.WriteLine(new string('-', 65));
-
-            foreach (var pohyb in vysledek.OrderByDescending(p => p.DatumCas))
-                Console.WriteLine(pohyb.VypisPohyb());
+            return uspech;
         }
     }
 }
