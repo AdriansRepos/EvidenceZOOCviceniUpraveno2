@@ -71,8 +71,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// Provede výpočet ceny, vytvoří pohyb a bezpečně jej uloží přes transakci.
         /// </summary>
         /// <exception cref="ArgumentException">Počet kusů je menší než 1.</exception>
-        /// <returns>Vytvořený prodejní pohyb s čísly prodaných vstupenek, nebo null, pokud se uložení nezdařilo.</returns>
-        public PokladniPohybPrehledDto? ProdatVstupenku(ProdejVstupenkyDto dto)
+        /// <returns>Výsledek s vytvořeným prodejním pohybem a čísly prodaných vstupenek; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace<PokladniPohybPrehledDto> ProdatVstupenku(ProdejVstupenkyDto dto)
         {
             if (dto.PocetKusu < 1)
                 throw new ArgumentException("Počet kusů musí být alespoň 1.");
@@ -98,7 +98,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 celkovaCastka, DateTime.Now, cislaVstupenek);
 
             // Provedení zápisu do paměti a uložení na disk s automatickým rollbackem při chybě
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Pokladna.PokladniPohyby.Add(pohyb),
                 rollback: () =>
                 {
@@ -113,37 +113,38 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 },
                 popisOperace: "prodej vstupenky");
 
-            if (!uspech)
-                return null;
+            if (!vysledek.Uspech)
+                return VysledekOperace<PokladniPohybPrehledDto>.Selhani(vysledek.Chyba);
 
             // Zápis záznamu o prodeji do auditního logu
             zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                 "Pokladna", TypAkce.Pridano, pohyb.Popis(),
                 novaHodnota: $"{celkovaCastka:0.##} Kč"));
 
-            return MapujPohyb(pohyb);
+            return VysledekOperace<PokladniPohybPrehledDto>.Ok(MapujPohyb(pohyb));
         }
 
         /// <summary>
         /// Stornuje jednu vstupenku podle jejího unikátního čísla.
         /// </summary>
-        /// <exception cref="InvalidOperationException">Vstupenka nebyla prodána nebo už byla stornována.</exception>
-        /// <returns>Vytvořený storno pohyb, nebo null, pokud se uložení nezdařilo.</returns>
-        public PokladniPohybPrehledDto? StornovatVstupenku(string cisloVstupenky)
+        /// <returns>Výsledek s vytvořeným storno pohybem; při neúspěchu (vstupenka nenalezena, už stornována, selhání uložení) obsahuje důvod.</returns>
+        public VysledekOperace<PokladniPohybPrehledDto> StornovatVstupenku(string cisloVstupenky)
         {
             string hledane = cisloVstupenky.Trim();
 
             var prodej = zoo.Pokladna.PokladniPohyby
                 .FirstOrDefault(p => p.TypPohybu == PokladniTypPohybu.Prodej
-                    && p.CislaVstupenek.Contains(hledane, StringComparer.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException($"Vstupenka {hledane} nebyla v prodejích nalezena.");
+                    && p.CislaVstupenek.Contains(hledane, StringComparer.OrdinalIgnoreCase));
+
+            if (prodej == null)
+                return VysledekOperace<PokladniPohybPrehledDto>.Selhani($"Vstupenka {hledane} nebyla v prodejích nalezena.");
 
             bool jizStornovana = zoo.Pokladna.PokladniPohyby
                 .Any(p => p.TypPohybu == PokladniTypPohybu.Storno
                     && p.CislaVstupenek.Contains(hledane, StringComparer.OrdinalIgnoreCase));
 
             if (jizStornovana)
-                throw new InvalidOperationException($"Vstupenka {hledane} už byla stornována.");
+                return VysledekOperace<PokladniPohybPrehledDto>.Selhani($"Vstupenka {hledane} už byla stornována.");
 
             // Číslo přesně tak, jak je uloženo v evidenci prodejů
             string evidovaneCislo = prodej.CislaVstupenek
@@ -159,21 +160,21 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 castkaVstupenky, DateTime.Now, [evidovaneCislo]);
 
             // Transakční uložení storno záznamu
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Pokladna.PokladniPohyby.Add(storno),
                 rollback: () => zoo.Pokladna.PokladniPohyby.Remove(storno),
                 ulozeni: zoo.Pokladna.UlozPokladnu,
                 popisOperace: "storno vstupenky");
 
-            if (!uspech)
-                return null;
+            if (!vysledek.Uspech)
+                return VysledekOperace<PokladniPohybPrehledDto>.Selhani(vysledek.Chyba);
 
             // Auditování stornované transakce
             zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                 "Pokladna", TypAkce.Pridano, $"Storno: {storno.Popis()}",
                 puvodniHodnota: $"{storno.Castka:0.##} Kč"));
 
-            return MapujPohyb(storno);
+            return VysledekOperace<PokladniPohybPrehledDto>.Ok(MapujPohyb(storno));
         }
 
         /// <summary>

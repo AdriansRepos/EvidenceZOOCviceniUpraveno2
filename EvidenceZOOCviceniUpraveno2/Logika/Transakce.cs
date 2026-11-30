@@ -1,6 +1,4 @@
-﻿using EvidenceZOOCviceniUpraveno2.Vypisy;
-
-namespace EvidenceZOOCviceniUpraveno2.Logika
+﻿namespace EvidenceZOOCviceniUpraveno2.Logika
 {
     /// <summary>
     /// Provede operaci nad daty drženými v paměti a jejich uložení jako
@@ -11,14 +9,14 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
     {
         /// <summary>
         /// Provede akci a následné uložení. Při selhání uložení vrátí
-        /// data do stavu před akcí pomocí rollback a chybu nahlásí uživateli.
+        /// data do stavu před akcí pomocí rollback a důvod selhání vrátí ve výsledku.
         /// </summary>
         /// <param name="akce">Změna prováděná nad daty v paměti (např. přidání položky do seznamu).</param>
         /// <param name="rollback">Akce vracející data do stavu před provedením akce.</param>
         /// <param name="ulozeni">Uložení dat na disk.</param>
         /// <param name="popisOperace">Popis operace pro chybovou hlášku.</param>
-        /// <returns>True, pokud operace i uložení proběhly úspěšně; jinak false.</returns>
-        public static bool ProvedSUlozenim(Action akce, Action rollback, Action ulozeni, string popisOperace)
+        /// <returns>Úspěšný výsledek, nebo neúspěšný s textem chyby, pokud se uložení nezdařilo.</returns>
+        public static VysledekOperace ProvedSUlozenim(Action akce, Action rollback, Action ulozeni, string popisOperace)
         {
             // 1. Krok: Aplikace změny v operační paměti
             akce.Invoke();
@@ -27,14 +25,14 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             {
                 // 2. Krok: Pokus o zapsání dat na pevný disk
                 ulozeni.Invoke();
-                return true;
+                return VysledekOperace.Ok();
             }
             catch (Exception ex)
             {
                 // Pokud zápis selže, vrátí paměťový stav zpět do původního stavu
-                rollback.Invoke();                
-                TransakceVypisy.VypisNeuspesnouTransakci(popisOperace, ex);                
-                return false;
+                rollback.Invoke();
+                return VysledekOperace.Selhani(
+                    $"Operace '{popisOperace}' se nezdařila a byla vrácena zpět: {ex.Message}");
             }
         }
     }

@@ -19,8 +19,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Zadá nového zaměstnance a vytvoří mu osobní složku.
         /// </summary>
-        /// <returns>True, pokud byl zaměstnanec úspěšně přidán a uložen; jinak false.</returns>
-        public bool Pridat(ZamestnanecVytvoreniDto dto)
+        /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace Pridat(ZamestnanecVytvoreniDto dto)
         {
             string osobniCislo = zoo.Zamestnanci.CisloKonfigurace.DalsiCislo();
             zoo.Zamestnanci.UlozCisloKonfiguraci();
@@ -45,13 +45,13 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 deti: [],
                 partner: null);
 
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Zamestnanci.Zamestnanci.Add(novy),
                 rollback: () => zoo.Zamestnanci.Zamestnanci.Remove(novy),
                 ulozeni: zoo.Zamestnanci.Uloz,
                 popisOperace: "přidání zaměstnance");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 zoo.Zamestnanci.VytvorSlozkuZamestnance(novy);
 
@@ -60,19 +60,19 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                     novaHodnota: $"mzda {novy.Mzda} Kč"));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>
         /// Metody pro práci s dítětem tak, aby se nenačítali hned, pokud není dítě zadáno.
         /// </summary>
-        public bool PridatDite(DiteVytvoreniDto dto)
+        public VysledekOperace PridatDite(DiteVytvoreniDto dto)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == dto.OsobniCisloZamestnance);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {dto.OsobniCisloZamestnance} nebyl nalezen.");
 
             Dite noveDite = new(
                 dto.Jmeno,
@@ -89,19 +89,19 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 popisOperace: "přidání dítěte");
         }
 
-        public bool UpravitDite(DiteUpravaDto dto)
+        public VysledekOperace UpravitDite(DiteUpravaDto dto)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == dto.OsobniCisloZamestnance);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {dto.OsobniCisloZamestnance} nebyl nalezen.");
 
             var dite = zam.Deti
                 .FirstOrDefault(d => d.RodneCislo == dto.PuvodniRodneCislo);
 
             if (dite == null)
-                return false;
+                return VysledekOperace.Selhani($"Dítě s rodným číslem {dto.PuvodniRodneCislo} nebylo nalezeno.");
 
             string puvodniJmeno = dite.Jmeno;
             string puvodniPrijmeni = dite.Prijmeni;
@@ -133,17 +133,17 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 popisOperace: "úprava dítěte");
         }
 
-        public bool OdebratDite(string osobniCisloZamestnance, string rodneCisloDitete)
+        public VysledekOperace OdebratDite(string osobniCisloZamestnance, string rodneCisloDitete)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == osobniCisloZamestnance);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {osobniCisloZamestnance} nebyl nalezen.");
 
             int index = zam.Deti.FindIndex(d => d.RodneCislo == rodneCisloDitete);
             if (index < 0)
-                return false;
+                return VysledekOperace.Selhani($"Dítě s rodným číslem {rodneCisloDitete} nebylo nalezeno.");
 
             var dite = zam.Deti[index];
 
@@ -157,13 +157,13 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Metody pro práci s údaji o partnerovi a daňových slevách.
         /// </summary>
-        public bool UlozitPartnera(PartnerUlozeniDto dto)
+        public VysledekOperace UlozitPartnera(PartnerUlozeniDto dto)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == dto.OsobniCisloZamestnance);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {dto.OsobniCisloZamestnance} nebyl nalezen.");
 
             var puvodniPartner = zam.Partner;
             var novyPartner = new Partner(
@@ -182,13 +182,16 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 popisOperace: "uložení partnera");
         }
 
-        public bool OdebratPartnera(string osobniCisloZamestnance)
+        public VysledekOperace OdebratPartnera(string osobniCisloZamestnance)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == osobniCisloZamestnance);
 
-            if (zam == null || zam.Partner == null)
-                return false;
+            if (zam == null)
+                return VysledekOperace.Selhani($"Zaměstnanec {osobniCisloZamestnance} nebyl nalezen.");
+
+            if (zam.Partner == null)
+                return VysledekOperace.Selhani("Zaměstnanec nemá evidovaného partnera.");
 
             var puvodniPartner = zam.Partner;
 
@@ -202,13 +205,13 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Umožňuje modifikaci libovolných osobních a mzdových údajů vybraného zaměstnance.
         /// </summary>
-        public bool Upravit(ZamestnanecUpravaDto dto)
+        public VysledekOperace Upravit(ZamestnanecUpravaDto dto)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == dto.OsobniCislo);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {dto.OsobniCislo} nebyl nalezen.");
 
             string puvodniJmeno = zam.Jmeno;
             string puvodniPrijmeni = zam.Prijmeni;
@@ -226,7 +229,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             string puvodniTypDokladu = zam.TypDokladu;
             string puvodniCisloDokladu = zam.CisloDokladu;
 
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () =>
                 {
                     zam.Jmeno = dto.Jmeno;
@@ -266,8 +269,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Zamestnanci.Uloz,
                 popisOperace: "úprava zaměstnance");
 
-            if (!uspech)
-                return false;
+            if (!vysledek.Uspech)
+                return vysledek;
 
             if (zam.Prijmeni != puvodniPrijmeni)
                 zoo.Zamestnanci.PrejmenovatSlozkuZamestnance(zam, puvodniPrijmeni);
@@ -279,7 +282,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                     puvodniMzda.ToString(), zam.Mzda.ToString()));
             }
 
-            return true;
+            return vysledek;
         }
 
         private static ZamestnanecPrehledDto MapujNaPrehledDto(Zamestnanec zam)
@@ -352,28 +355,28 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Odstraní zaměstnance podle osobního čísla z evidence v paměti i z disku.
         /// </summary>
-        public bool Smazat(string osobniCislo)
+        public VysledekOperace Smazat(string osobniCislo)
         {
             var zam = zoo.Zamestnanci.Zamestnanci
                 .FirstOrDefault(z => z.OsobniCislo == osobniCislo);
 
             if (zam == null)
-                return false;
+                return VysledekOperace.Selhani($"Zaměstnanec {osobniCislo} nebyl nalezen.");
 
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Zamestnanci.Zamestnanci.Remove(zam),
                 rollback: () => zoo.Zamestnanci.Zamestnanci.Add(zam),
                 ulozeni: zoo.Zamestnanci.Uloz,
                 popisOperace: "smazání zaměstnance");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Zaměstnanci", TypAkce.Smazano, $"{zam.Jmeno} {zam.Prijmeni}",
                     puvodniHodnota: $"mzda {zam.Mzda} Kč"));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>

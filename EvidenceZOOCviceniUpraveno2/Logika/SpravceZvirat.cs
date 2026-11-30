@@ -39,7 +39,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Přidá nové zvíře, vygeneruje pro něj ID a uloží samostatný soubor zvířete v rámci transakce.
         /// </summary>
-        public bool Pridat(NoveZvireDto dto)
+        public VysledekOperace Pridat(NoveZvireDto dto)
         {
             // Vygenerování nového ID zvířete podle konfigurace
             string id = zoo.Zvirata.CisloKonfigurace.DalsiId();
@@ -65,11 +65,11 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Odstraní zvíře podle ID z evidence a smaže jeho soubor na disku v rámci transakce.
         /// </summary>
-        public bool Smazat(string id)
+        public VysledekOperace Smazat(string id)
         {
             int index = zoo.Zvirata.Zvirata.FindIndex(z => z.Id == id);
             if (index < 0)
-                return false;
+                return VysledekOperace.Selhani($"Zvíře s ID {id} nebylo nalezeno.");
 
             Zvire zvire = zoo.Zvirata.Zvirata[index];
 
@@ -84,11 +84,11 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Upraví základní údaje o zvířeti (název, narození, váha) a uloží změny v rámci transakce.
         /// </summary>
-        public bool Upravit(UpravaZvireteDto dto)
+        public VysledekOperace Upravit(UpravaZvireteDto dto)
         {
             Zvire? zvire = zoo.Zvirata.Zvirata.FirstOrDefault(z => z.Id == dto.Id);
             if (zvire == null)
-                return false;
+                return VysledekOperace.Selhani($"Zvíře s ID {dto.Id} nebylo nalezeno.");
 
             // Uložení původních hodnot a názvu souboru pro případný rollback i přejmenování
             string puvodniSoubor = zoo.Zvirata.SouborZvirete(zvire);

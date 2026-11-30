@@ -87,8 +87,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Zadá do systému novou skladovou položku.
         /// </summary>
-        /// <returns>True, pokud byla položka přidána a uložena; jinak false.</returns>
-        public bool Pridat(NovaSkladPolozkaDto dto)
+        /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace Pridat(NovaSkladPolozkaDto dto)
         {
             var konfigurace = zoo.Sklad.CisloKonfigurace;
             long puvodniCislo = konfigurace.PosledniCislo;
@@ -104,7 +104,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             var novaPolozka = new SkladovaPolozka(cislo, dto.Nazev, dto.Kategorie, dto.Mnozstvi, dto.Jednotka, dto.MinimalniStav);
 
             // Bezpečné přidání do seznamu a uložení na disk
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Sklad.Sklad.Add(novaPolozka),
                 rollback: () =>
                 {
@@ -119,7 +119,7 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 },
                 popisOperace: "přidání skladové položky");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 // Auditní záznam o vytvoření položky
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
@@ -127,28 +127,28 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                     novaHodnota: $"{novaPolozka.Mnozstvi:0.##} {novaPolozka.Jednotka}"));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>
         /// Zvýší stav vybrané položky a vytvoří záznam do historie skladových pohybů.
         /// </summary>
         /// <exception cref="ArgumentException">Množství k naskladnění není větší než 0.</exception>
-        /// <returns>True, pokud bylo naskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Naskladnit(string cislo, double pridat)
+        /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace Naskladnit(string cislo, double pridat)
         {
             if (pridat <= 0)
                 throw new ArgumentException("Množství k naskladnění musí být větší než 0.");
 
             var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
-                return false;
+                return VysledekOperace.Selhani($"Položka {cislo} nebyla nalezena.");
 
             double puvodniMnozstvi = polozka.Mnozstvi;
             var pohyb = new SkladovyPohyb(polozka.Cislo, polozka.Nazev, SkladovyTypPohybu.Naskladneni, pridat, DateTime.Now);
 
             // Úprava množství i vytvoření pohybové historie v rámci transakce
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () =>
                 {
                     polozka.Mnozstvi += pridat;
@@ -162,14 +162,14 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Sklad.UlozSkladSHistorii,
                 popisOperace: "naskladnění");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} ({polozka.Cislo}) – naskladnění",
                     puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>
@@ -177,25 +177,24 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// si volající zjistí přes <see cref="NajdiPolozku"/> (vlastnost JeDochazejici).
         /// </summary>
         /// <exception cref="ArgumentException">Množství k vyskladnění není větší než 0.</exception>
-        /// <exception cref="InvalidOperationException">Na skladě není dostatek zásoby.</exception>
-        /// <returns>True, pokud bylo vyskladnění provedeno a uloženo; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Vyskladnit(string cislo, double odebrat)
+        /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace Vyskladnit(string cislo, double odebrat)
         {
             if (odebrat <= 0)
                 throw new ArgumentException("Množství k vyskladnění musí být větší než 0.");
 
             var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
-                return false;
+                return VysledekOperace.Selhani($"Položka {cislo} nebyla nalezena.");
 
             // Validace dostatečného stavu na skladě
             if (odebrat > polozka.Mnozstvi)
-                throw new InvalidOperationException("Nelze vyskladnit více, než je aktuálně na skladě.");
+                return VysledekOperace.Selhani("Nelze vyskladnit více, než je aktuálně na skladě.");
 
             double puvodniMnozstvi = polozka.Mnozstvi;
             var pohyb = new SkladovyPohyb(polozka.Cislo, polozka.Nazev, SkladovyTypPohybu.Vyskladneni, odebrat, DateTime.Now);
 
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () =>
                 {
                     polozka.Mnozstvi -= odebrat;
@@ -209,40 +208,40 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 ulozeni: zoo.Sklad.UlozSkladSHistorii,
                 popisOperace: "vyskladnění");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Upraveno, $"{polozka.Nazev} ({polozka.Cislo}) – vyskladnění",
                     puvodniMnozstvi.ToString("0.##"), polozka.Mnozstvi.ToString("0.##")));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>
         /// Odstraní položku ze skladu.
         /// </summary>
-        /// <returns>True, pokud byla položka odstraněna a změna uložena; false, pokud položka neexistuje nebo se uložení nezdařilo.</returns>
-        public bool Smazat(string cislo)
+        /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
+        public VysledekOperace Smazat(string cislo)
         {
             var polozka = NajdiPolozkuPodleCisla(cislo);
             if (polozka == null)
-                return false;
+                return VysledekOperace.Selhani($"Položka {cislo} nebyla nalezena.");
 
-            bool uspech = Transakce.ProvedSUlozenim(
+            var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Sklad.Sklad.Remove(polozka),
                 rollback: () => zoo.Sklad.Sklad.Add(polozka),
                 ulozeni: zoo.Sklad.UlozSklad,
                 popisOperace: "smazání skladové položky");
 
-            if (uspech)
+            if (vysledek.Uspech)
             {
                 zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(
                     "Sklad", TypAkce.Smazano, $"{polozka.Nazev} ({polozka.Cislo})",
                     puvodniHodnota: $"{polozka.Mnozstvi:0.##} {polozka.Jednotka}"));
             }
 
-            return uspech;
+            return vysledek;
         }
 
         /// <summary>
