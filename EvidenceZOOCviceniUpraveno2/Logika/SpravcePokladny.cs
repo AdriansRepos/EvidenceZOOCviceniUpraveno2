@@ -180,11 +180,12 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <summary>
         /// Aktualizuje nastavení ceníku a zaznamená případné změny cen do auditu.
         /// </summary>
-        public void UpravCenik(CenikDto dto)
+        /// <returns>Výsledek operace; při neúspěchu (selhání uložení) obsahuje důvod a ceník zůstane beze změny.</returns>
+        public VysledekOperace UpravCenik(CenikDto dto)
         {
             var cenik = zoo.Pokladna.Cenik;
 
-            // Uchování původních cen pro vyhodnocení změn v logu
+            // Uchování původních cen pro rollback a vyhodnocení změn v logu
             decimal puvodniDetska = cenik.CenaDetska;
             decimal puvodniDospela = cenik.CenaDospela;
             decimal puvodniZTP = cenik.CenaZTP;
@@ -192,16 +193,30 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             decimal puvodniSlevaRodina = cenik.SlevaRodinaProcenta;
             decimal puvodniSlevaSkupina = cenik.SlevaSkupinaProcenta;
 
-            // Nastavení nových hodnot
-            cenik.CenaDetska = dto.CenaDetska;
-            cenik.CenaDospela = dto.CenaDospela;
-            cenik.CenaZTP = dto.CenaZTP;
-            cenik.CenaDuchodce = dto.CenaDuchodce;
-            cenik.SlevaRodinaProcenta = dto.SlevaRodinaProcenta;
-            cenik.SlevaSkupinaProcenta = dto.SlevaSkupinaProcenta;
+            var vysledek = Transakce.ProvedSUlozenim(
+                akce: () =>
+                {
+                    cenik.CenaDetska = dto.CenaDetska;
+                    cenik.CenaDospela = dto.CenaDospela;
+                    cenik.CenaZTP = dto.CenaZTP;
+                    cenik.CenaDuchodce = dto.CenaDuchodce;
+                    cenik.SlevaRodinaProcenta = dto.SlevaRodinaProcenta;
+                    cenik.SlevaSkupinaProcenta = dto.SlevaSkupinaProcenta;
+                },
+                rollback: () =>
+                {
+                    cenik.CenaDetska = puvodniDetska;
+                    cenik.CenaDospela = puvodniDospela;
+                    cenik.CenaZTP = puvodniZTP;
+                    cenik.CenaDuchodce = puvodniDuchodce;
+                    cenik.SlevaRodinaProcenta = puvodniSlevaRodina;
+                    cenik.SlevaSkupinaProcenta = puvodniSlevaSkupina;
+                },
+                ulozeni: zoo.Pokladna.UlozCenik,
+                popisOperace: "úprava ceníku");
 
-            // Uložení upraveného ceníku na disk
-            zoo.Pokladna.UlozCenik();
+            if (!vysledek.Uspech)
+                return vysledek;
 
             // Kontrola a případný zápis změněných položek do auditu
             ZapisZmenuCeniku("cena dětské", puvodniDetska, cenik.CenaDetska);
@@ -210,6 +225,8 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
             ZapisZmenuCeniku("cena důchodce", puvodniDuchodce, cenik.CenaDuchodce);
             ZapisZmenuCeniku("sleva rodina %", puvodniSlevaRodina, cenik.SlevaRodinaProcenta);
             ZapisZmenuCeniku("sleva skupina %", puvodniSlevaSkupina, cenik.SlevaSkupinaProcenta);
+
+            return vysledek;
         }
 
         /// <summary>

@@ -42,8 +42,9 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         public VysledekOperace Pridat(NoveZvireDto dto)
         {
             // Vygenerování nového ID zvířete podle konfigurace
-            string id = zoo.Zvirata.CisloKonfigurace.DalsiId();
-            zoo.Zvirata.UlozCisloKonfiguraci();
+            var konfigurace = zoo.Zvirata.CisloKonfigurace;
+            long puvodniPosledniCislo = konfigurace.PosledniCislo;
+            string id = konfigurace.DalsiId();
 
             List<ZdravotniZaznam> zdravotniZaznamy = [];
             Zvire nove = new(
@@ -56,8 +57,17 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
 
             return Transakce.ProvedSUlozenim(
                 akce: () => zoo.Zvirata.Zvirata.Add(nove),
-                rollback: () => zoo.Zvirata.Zvirata.Remove(nove),
-                ulozeni: () => zoo.Zvirata.UlozZvire(nove),
+                rollback: () =>
+                {
+                    zoo.Zvirata.Zvirata.Remove(nove);
+                    konfigurace.PosledniCislo = puvodniPosledniCislo;
+                },
+                ulozeni: () =>
+                {
+                    // Nejdřív číselná řada (při selhání vznikne jen mezera, nikdy duplicita), potom zvíře
+                    zoo.Zvirata.UlozCisloKonfiguraci();
+                    zoo.Zvirata.UlozZvire(nove);
+                },
                 popisOperace: $"přidání zvířete '{nove.Nazev}'"
             );
         }

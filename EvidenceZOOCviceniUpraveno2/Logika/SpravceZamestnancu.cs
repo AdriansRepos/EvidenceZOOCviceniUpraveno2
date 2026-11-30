@@ -22,8 +22,9 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
         /// <returns>Výsledek operace; při neúspěchu obsahuje důvod.</returns>
         public VysledekOperace Pridat(ZamestnanecVytvoreniDto dto)
         {
-            string osobniCislo = zoo.Zamestnanci.CisloKonfigurace.DalsiCislo();
-            zoo.Zamestnanci.UlozCisloKonfiguraci();
+            var konfigurace = zoo.Zamestnanci.CisloKonfigurace;
+            long puvodniPosledniCislo = konfigurace.PosledniCislo;
+            string osobniCislo = konfigurace.DalsiCislo();
 
             Zamestnanec novy = new(
                 osobniCislo,
@@ -47,8 +48,17 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
 
             var vysledek = Transakce.ProvedSUlozenim(
                 akce: () => zoo.Zamestnanci.Zamestnanci.Add(novy),
-                rollback: () => zoo.Zamestnanci.Zamestnanci.Remove(novy),
-                ulozeni: zoo.Zamestnanci.Uloz,
+                rollback: () =>
+                {
+                    zoo.Zamestnanci.Zamestnanci.Remove(novy);
+                    konfigurace.PosledniCislo = puvodniPosledniCislo;
+                },
+                ulozeni: () =>
+                {
+                    // Nejdřív číselná řada (při selhání vznikne jen mezera, nikdy duplicita), potom zaměstnanci
+                    zoo.Zamestnanci.UlozCisloKonfiguraci();
+                    zoo.Zamestnanci.Uloz();
+                },
                 popisOperace: "přidání zaměstnance");
 
             if (vysledek.Uspech)
