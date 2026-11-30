@@ -144,8 +144,11 @@ internal static class PokladnaKonzole
                 SlevaSkupinaProcenta = novaSlevaSkupina
             };
 
-            spravcePokladny.UpravCenik(dto);
-            VypisyDoKonzole.VypisUspech("Ceník byl upraven.");
+            var vysledek = spravcePokladny.UpravCenik(dto);
+            if (vysledek.Uspech)
+                VypisyDoKonzole.VypisUspech("Ceník byl upraven.");
+            else
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
