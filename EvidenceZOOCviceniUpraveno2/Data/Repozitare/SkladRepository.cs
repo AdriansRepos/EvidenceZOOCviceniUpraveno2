@@ -141,10 +141,8 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 string jsonHistorie = JsonSerializer.Serialize(SkladovaHistorie, HistorieOptionsIndented);
                 SouborovyPomocnik.ZapisSouborSeZalohou(SouborHistorie, ZalohaHistorie, jsonHistorie);
             }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při ukládání skladu/historie: {ex.Message}");                
-
+            catch
+            {
                 // Rollback skladu ze zálohy, pokud selhal zápis historie
                 if (skladUlozen && File.Exists(ZalohaSkladu))
                     File.Copy(ZalohaSkladu, SouborSkladu, overwrite: true);
