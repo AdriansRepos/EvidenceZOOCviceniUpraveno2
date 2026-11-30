@@ -1,4 +1,5 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 using System.Text.Json;
@@ -43,21 +44,32 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         };
 
         /// <summary>
+        /// Událost vyvolaná, když se nepodaří zapsat log na disk. Zápis logu záměrně nevyhazuje výjimku,
+        /// aby selhání logování nepřerušilo hlavní operaci. Odběratel (UI) zobrazí text varování.
+        /// </summary>
+        public event Action<string>? ZapisSelhal;
+
+        /// <summary>
         /// Načte auditní i technické logy ze souborů na disku. Při poškození automaticky použije zálohu.
         /// </summary>
-        public void Nacti()
+        /// <returns>Zprávy o průběhu načítání k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> Nacti()
         {
+            List<ZpravaOperaceDto> zpravy = [];
+
             // Načtení auditního logu pomocí obecného pomocníka
             AuditLog = SouborovyPomocnik.NactiZeSouboru(
                 SouborAuditLogu, ZalohaAuditLogu,
                 json => JsonSerializer.Deserialize<List<AuditZaznam>>(json, Options) ?? [],
-                "auditního logu");
+                "auditního logu", zpravy);
 
             // Načtení technického logu
             TechnickyLog = SouborovyPomocnik.NactiZeSouboru(
                 SouborTechnickehoLogu, ZalohaTechnickehoLogu,
                 json => JsonSerializer.Deserialize<List<TechnickyZaznam>>(json, Options) ?? [],
-                "technického logu");
+                "technického logu", zpravy);
+
+            return zpravy;
         }
 
         /// <summary>
@@ -66,7 +78,7 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         public void ZapisAudit(AuditZaznam zaznam)
         {
             AuditLog.Add(zaznam);
-            SouborovyPomocnik.UlozDoSouboru(AuditLog, OptionsIndented, SouborAuditLogu, ZalohaAuditLogu, "auditního logu");
+            UlozLog(AuditLog, SouborAuditLogu, ZalohaAuditLogu, "auditního logu");
         }
 
         /// <summary>
@@ -75,7 +87,23 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         public void ZapisTechnickyLog(UrovenLogu uroven, string zprava)
         {
             TechnickyLog.Add(new TechnickyZaznam(uroven, zprava, DateTime.Now));
-            SouborovyPomocnik.UlozDoSouboru(TechnickyLog, OptionsIndented, SouborTechnickehoLogu, ZalohaTechnickehoLogu, "technického logu");
+            UlozLog(TechnickyLog, SouborTechnickehoLogu, ZalohaTechnickehoLogu, "technického logu");
+        }
+
+        /// <summary>
+        /// Zapíše log na disk. Selhání nepropaguje jako výjimku, ale oznámí je přes událost <see cref="ZapisSelhal"/>.
+        /// </summary>
+        private void UlozLog<T>(T data, string soubor, string zaloha, string popisProHlasky)
+        {
+            try
+            {
+                string json = JsonSerializer.Serialize(data, OptionsIndented);
+                SouborovyPomocnik.ZapisSouborSeZalohou(soubor, zaloha, json);
+            }
+            catch (Exception ex)
+            {
+                ZapisSelhal?.Invoke($"Chyba při ukládání ({popisProHlasky}): {ex.Message}");
+            }
         }
     }
 }

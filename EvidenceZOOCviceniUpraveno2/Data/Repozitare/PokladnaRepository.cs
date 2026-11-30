@@ -1,5 +1,5 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
-using BarevneVypisyHelper;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using System.Text.Json;
 
@@ -52,38 +52,21 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary>
         /// Načte data pokladny i ceníku ze souborů na disku.
         /// </summary>
-        public void Nacti()
+        /// <returns>Zprávy o průběhu načítání k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> Nacti()
         {
+            List<ZpravaOperaceDto> zpravy = [];
+
             PokladniPohyby = SouborovyPomocnik.NactiZeSouboru(
                 SouborPokladny, ZalohaPokladny,
                 json => JsonSerializer.Deserialize<List<PokladniPohyb>>(json, Options) ?? [],
-                "pokladny");
+                "pokladny", zpravy);
 
-            NactiCenik();
-            NactiCisloKonfiguraci();
-        }
+            Cenik = SouborovyPomocnik.NactiObjekt(SouborCeniku, ZalohaCeniku, Cenik, "ceníku", zpravy);
+            CisloKonfigurace = SouborovyPomocnik.NactiObjekt(
+                SouborCisla, ZalohaCisla, CisloKonfigurace, "číslování vstupenek", zpravy);
 
-        /// <summary> Načte konfiguraci číslování vstupenek. </summary>
-        private void NactiCisloKonfiguraci()
-        {
-            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(SouborCisla)!);
-                File.Copy(ZalohaCisla, SouborCisla);
-            }
-
-            if (!File.Exists(SouborCisla))
-                return;
-
-            try
-            {
-                string json = File.ReadAllText(SouborCisla);
-                CisloKonfigurace = JsonSerializer.Deserialize<CisloVstupenkyKonfigurace>(json) ?? new();
-            }
-            catch (Exception ex)
-            {
-                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování vstupenek: {ex.Message}");
-            }
+            return zpravy;
         }
 
         /// <summary>
@@ -97,48 +80,6 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         }
 
         /// <summary>
-        /// Načte ceník ze souboru. Pokud primární soubor chybí nebo je poškozený, pokusí se obnovit data ze zálohy.
-        /// </summary>
-        private void NactiCenik()
-        {
-            // Obnova ze zálohy, pokud primární soubor neexistuje
-            if (!File.Exists(SouborCeniku) && File.Exists(ZalohaCeniku))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(SouborCeniku)!);
-                File.Copy(ZalohaCeniku, SouborCeniku);                
-                VypisyDoKonzole.VypisUspech("Ceník obnoven ze zálohy.");                
-            }
-
-            if (!File.Exists(SouborCeniku))
-                return;
-
-            try
-            {
-                string json = File.ReadAllText(SouborCeniku);
-                Cenik = JsonSerializer.Deserialize<Cenik>(json) ?? new Cenik();
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při načítání ceníku: {ex.Message}");                
-
-                // Pokus o záchranu načtením ze záložního souboru při selhání deserializace
-                if (File.Exists(ZalohaCeniku))
-                {
-                    try
-                    {
-                        string json = File.ReadAllText(ZalohaCeniku);
-                        Cenik = JsonSerializer.Deserialize<Cenik>(json) ?? new Cenik();                        
-                        VypisyDoKonzole.VypisUspech("Ceník úspěšně obnoven ze zálohy.");                       
-                    }
-                    catch
-                    {                        
-                        VypisyDoKonzole.VypisVarovani("Záloha ceníku je také poškozená, používám výchozí hodnoty.");                        
-                    }
-                }
-            }
-        }
-
-        /// <summary>
         /// Uloží seznam pokladních pohybů do souboru se současným zálohováním.
         /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
         /// </summary>
@@ -148,18 +89,14 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
             SouborovyPomocnik.ZapisSouborSeZalohou(SouborPokladny, ZalohaPokladny, json);
         }
 
-        /// <summary> Uloží aktuální ceník do souboru a vytvoří jeho záložní kopii. </summary>
+        /// <summary>
+        /// Uloží aktuální ceník do souboru a vytvoří jeho záložní kopii.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozCenik()
         {
-            try
-            {
-                string json = JsonSerializer.Serialize(Cenik, CenikOptionsIndented);
-                SouborovyPomocnik.ZapisSouborSeZalohou(SouborCeniku, ZalohaCeniku, json);
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při ukládání ceníku: {ex.Message}");                
-            }
+            string json = JsonSerializer.Serialize(Cenik, CenikOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborCeniku, ZalohaCeniku, json);
         }
     }
 }

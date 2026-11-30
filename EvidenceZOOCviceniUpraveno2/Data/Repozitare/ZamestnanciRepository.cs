@@ -1,9 +1,9 @@
 ﻿using System.Text.Json;
 using DateConverterForJson;
 using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using FileNameHelper;
-using BarevneVypisyHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
 {
@@ -54,37 +54,20 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         };
 
         /// <summary> Načte seznam zaměstnanců a číselnou řadu ze souborů. </summary>
-        public void Nacti()
+        /// <returns>Zprávy o průběhu načítání k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> Nacti()
         {
+            List<ZpravaOperaceDto> zpravy = [];
+
             Zamestnanci = SouborovyPomocnik.NactiZeSouboru(
                 SouborZamestnanci, ZalohaZamestnanci,
                 json => JsonSerializer.Deserialize<List<Zamestnanec>>(json, Options) ?? [],
-                "zaměstnanců");
+                "zaměstnanců", zpravy);
 
-            NactiCisloKonfiguraci();
-        }
+            CisloKonfigurace = SouborovyPomocnik.NactiObjekt(
+                SouborCisla, ZalohaCisla, CisloKonfigurace, "číslování zaměstnanců", zpravy);
 
-        /// <summary> Načte konfiguraci číslování zaměstnanců. </summary>
-        private void NactiCisloKonfiguraci()
-        {
-            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(SouborCisla)!);
-                File.Copy(ZalohaCisla, SouborCisla);
-            }
-
-            if (!File.Exists(SouborCisla))
-                return;
-
-            try
-            {
-                string json = File.ReadAllText(SouborCisla);
-                CisloKonfigurace = JsonSerializer.Deserialize<CisloZamestnanceKonfigurace>(json) ?? new();
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování zaměstnanců: {ex.Message}");                
-            }
+            return zpravy;
         }
 
         /// <summary>
@@ -97,18 +80,14 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
             SouborovyPomocnik.ZapisSouborSeZalohou(SouborZamestnanci, ZalohaZamestnanci, json);
         }
 
-        /// <summary> Uloží stav číselné řady zaměstnanců. </summary>
+        /// <summary>
+        /// Uloží stav číselné řady zaměstnanců.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozCisloKonfiguraci()
         {
-            try
-            {
-                string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
-                SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při ukládání číslování zaměstnanců: {ex.Message}");                
-            }
+            string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
         }
 
         /// <summary> Vytvoří osobní složku zaměstnance i její odpovídající záložní strukturu. </summary>

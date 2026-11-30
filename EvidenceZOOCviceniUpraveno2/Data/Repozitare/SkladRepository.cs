@@ -1,7 +1,7 @@
 ﻿using System.Text.Json;
 using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
-using BarevneVypisyHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
 {
@@ -54,42 +54,25 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary>
         /// Načte položky skladu i jeho historii ze souborů.
         /// </summary>
-        public void Nacti()
+        /// <returns>Zprávy o průběhu načítání k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> Nacti()
         {
+            List<ZpravaOperaceDto> zpravy = [];
+
             Sklad = SouborovyPomocnik.NactiZeSouboru(
                 SouborSkladu, ZalohaSkladu,
                 json => JsonSerializer.Deserialize<List<SkladovaPolozka>>(json, SkladOptions) ?? [],
-                "skladu");
+                "skladu", zpravy);
 
             SkladovaHistorie = SouborovyPomocnik.NactiZeSouboru(
                 SouborHistorie, ZalohaHistorie,
                 json => JsonSerializer.Deserialize<List<SkladovyPohyb>>(json, HistorieOptions) ?? [],
-                "historie skladu");
+                "historie skladu", zpravy);
 
-            NactiCisloKonfiguraci();
-        }
+            CisloKonfigurace = SouborovyPomocnik.NactiObjekt(
+                SouborCisla, ZalohaCisla, CisloKonfigurace, "číslování skladových položek", zpravy);
 
-        /// <summary> Načte konfiguraci číslování skladových položek. </summary>
-        private void NactiCisloKonfiguraci()
-        {
-            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(SouborCisla)!);
-                File.Copy(ZalohaCisla, SouborCisla);
-            }
-
-            if (!File.Exists(SouborCisla))
-                return;
-
-            try
-            {
-                string json = File.ReadAllText(SouborCisla);
-                CisloKonfigurace = JsonSerializer.Deserialize<CisloSkladovePolozkyKonfigurace>(json) ?? new();
-            }
-            catch (Exception ex)
-            {
-                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování skladových položek: {ex.Message}");
-            }
+            return zpravy;
         }
 
         /// <summary>

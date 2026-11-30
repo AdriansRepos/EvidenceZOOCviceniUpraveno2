@@ -1,9 +1,9 @@
 ﻿using System.Text.Json;
 using DateConverterForJson;
 using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using FileNameHelper;
-using BarevneVypisyHelper;
 
 namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
 {
@@ -52,8 +52,10 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary>
         /// Prohledá adresář zvířat a načte všechna jednotlivá zvířata z jejich samostatných JSON souborů.
         /// </summary>
-        public void Nacti()
+        /// <returns>Zprávy o průběhu načítání (chyby poškozených souborů apod.) k zobrazení volající vrstvou.</returns>
+        public List<ZpravaOperaceDto> Nacti()
         {
+            List<ZpravaOperaceDto> zpravy = [];
             Zvirata = [];
 
             if (Directory.Exists(SlozkaZvirat))
@@ -72,36 +74,17 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                             Zvirata.Add(zvire);
                     }
                     catch (Exception ex)
-                    {                        
-                        VypisyDoKonzole.VypisVarovani($"Chyba při načítání souboru zvířete '{Path.GetFileName(soubor)}': {ex.Message}");                        
+                    {
+                        zpravy.Add(ZpravaOperaceDto.Varovani(
+                            $"Chyba při načítání souboru zvířete '{Path.GetFileName(soubor)}': {ex.Message}"));
                     }
                 }
             }
 
-            NactiCisloKonfiguraci();
-        }
+            CisloKonfigurace = SouborovyPomocnik.NactiObjekt(
+                SouborCisla, ZalohaCisla, CisloKonfigurace, "číslování zvířat", zpravy);
 
-        /// <summary> Načte číselnou řadu pro generování nových ID zvířat. </summary>
-        private void NactiCisloKonfiguraci()
-        {
-            if (!File.Exists(SouborCisla) && File.Exists(ZalohaCisla))
-            {
-                Directory.CreateDirectory(SlozkaZvirat);
-                File.Copy(ZalohaCisla, SouborCisla);
-            }
-
-            if (!File.Exists(SouborCisla))
-                return;
-
-            try
-            {
-                string json = File.ReadAllText(SouborCisla);
-                CisloKonfigurace = JsonSerializer.Deserialize<CisloZvireteKonfigurace>(json) ?? new();
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při načítání číslování zvířat: {ex.Message}");                
-            }
+            return zpravy;
         }
 
         /// <summary> Uloží nebo aktualizuje soubor konkrétního zvířete a smaže případný starý soubor při přejmenování. </summary>
@@ -129,18 +112,14 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 File.Delete(soubor);
         }
 
-        /// <summary> Uloží aktuální stav konfigurace číslování zvířat. </summary>
+        /// <summary>
+        /// Uloží aktuální stav konfigurace číslování zvířat.
+        /// Výjimku záměrně nezachytává, aby o selhání zápisu věděla Transakce a provedla rollback.
+        /// </summary>
         public void UlozCisloKonfiguraci()
         {
-            try
-            {
-                string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
-                SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
-            }
-            catch (Exception ex)
-            {                
-                VypisyDoKonzole.VypisVarovani($"Chyba při ukládání číslování zvířat: {ex.Message}");                
-            }
+            string json = JsonSerializer.Serialize(CisloKonfigurace, CisloOptionsIndented);
+            SouborovyPomocnik.ZapisSouborSeZalohou(SouborCisla, ZalohaCisla, json);
         }
     }
 }
