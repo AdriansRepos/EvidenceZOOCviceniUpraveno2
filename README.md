@@ -53,12 +53,15 @@ Umožňuje evidovat **zvířata**, **zaměstnance**, **sklad**, **pokladnu**, pr
 - Upozornění na docházející položky (pokles na/pod minimální stav)
 - Historie všech skladových pohybů (naskladnění/vyskladnění, množství, datum a čas)
 - Výpis aktuálního stavu skladu i docházejících položek zvlášť
+- Unikátní číslo každé položky; formát čísel (jen čísla, nebo písmena a čísla s prefixem, např. `S-0001`) lze nastavit za běhu
+- Položky se vybírají podle čísla a historie pohybů ukládá číslo položky
 
 ### Pokladna
 
 - Prodej vstupenek: dětská, dospělá, ZTP, důchodce (65+), rodinná (úplná/neúplná), skupinová
 - U rodinných a skupinových vstupenek ruční zadání počtu dětí, případně i dospělých
-- Storno prodané vstupenky
+- Každá prodaná vstupenka má vlastní unikátní číslo (10 znaků: písmeno a 9 číslic, např. `A000000001`; po vyčerpání řady se písmeno posune o jedno místo doprava, např. `0A00000001`)
+- Storno jedné vstupenky podle jejího čísla; každou vstupenku lze stornovat jen jednou
 - Konfigurovatelný ceník (základní ceny + procentuální slevy na rodinné a skupinové vstupenky), upravitelný za běhu aplikace
 - Denní uzávěrka s rozpadem tržby podle kategorií vstupenek
 - Filtrovaný výpis pohybů podle typu (prodej/storno) a rozmezí data – pro měsíční i roční uzávěrky
@@ -85,11 +88,14 @@ Konfigurační soubor `config.ini` (cesta ke kořenové složce) je uložen v `A
 **Bezpečný zápis (crash-safe)**  
 Ukládání neprobíhá přímým přepsáním souboru, ale přes dočasný soubor (`.tmp`) a atomickou náhradu (`File.Replace`). Díky tomu nemůže při pádu aplikace nebo výpadku uprostřed zápisu dojít k poškození nebo ztrátě posledního platného souboru.
 
+**Číselné řady**  
+Číselné řady zvířat, zaměstnanců, skladových položek a vstupenek se ukládají do samostatných souborů `cislovani.json` v podsložkách jednotlivých modulů. Při přidání nového záznamu se řada ukládá společně s daty v jedné transakci a nejdřív, takže při selhání zápisu může vzniknout nanejvýš mezera v číslech, nikdy duplicitní číslo.
+
 **Defenzivní zálohování**  
 Kromě běžné crash-safe zálohy (`Zalohy/`) lze ručně spustit zálohu celé datové složky na dvě nezávislá místa – nouzovou zálohu v `LOCALAPPDATA` a volitelnou externí/síťovou cestu nastavenou v menu. Chrání proti ztrátě nebo poškození celé kořenové datové složky, ne jen jednotlivých souborů.
 
 **Automatická obnova**  
-Pokud je při načítání hlavní soubor poškozený nebo chybí, aplikace se automaticky pokusí obnovit data ze zálohy. Uživatel je o průběhu informován barevně odlišenými hláškami v konzoli.
+Pokud je při načítání hlavní soubor poškozený nebo chybí, aplikace se automaticky pokusí obnovit data ze zálohy. Uživatel je o průběhu informován barevně odlišenými hláškami v konzoli. Datová vrstva sama nic nevypisuje, zprávy o obnově vrací a zobrazí je až konzolová vrstva po načtení dat.
 
 **Roční archivace dat**  
 Datové soubory jsou platné vždy jen do konce kalendářního roku. Při každém spuštění aplikace se zkontroluje, zda uplynul kalendářní rok od poslední archivace – pokud ano, vytvoří se kopie aktuálních souborů do složky `Archiv`. Pracovní soubory zůstávají nedotčené. Archivní soubory starší než 5 let jsou automaticky odstraněny.
@@ -98,23 +104,48 @@ Datové soubory jsou platné vždy jen do konce kalendářního roku. Při každ
 
 ## Struktura projektu
 
-## Struktura projektu
-
 ```text
 ZOO/
-├── Data/
-│   ├── Repozitare/
-│   │   ├── KonfiguraceRepository.cs
-│   │   ├── LogyRepository.cs
-│   │   ├── PokladnaRepository.cs
-│   │   ├── SkladRepository.cs
-│   │   ├── ZamestnanciRepository.cs
-│   │   └── ZvirataRepository.cs
-│   └── PomocneTridy/
-│       └── SouborovyPomocnik.cs
-├── Entity/
+├── Data/ (Repozitáře a bezpečné ukládání souborů)
+│   ├── PomocneTridy/
+│   │   └── SouborovyPomocnik.cs
+│   └── Repozitare/
+│       ├── KonfiguraceRepository.cs
+│       ├── LogyRepository.cs
+│       ├── PokladnaRepository.cs
+│       ├── SkladRepository.cs
+│       ├── ZamestnanciRepository.cs
+│       └── ZvirataRepository.cs
+├── DTO/ (Přenosové objekty mezi uživatelským rozhraním a logikou)
+│   ├── PokladnaDTO/
+│   │   ├── CenikDto.cs
+│   │   ├── PokladniPohybPrehledDto.cs
+│   │   └── ProdejVstupenkyDto.cs
+│   ├── SkladDTO/
+│   │   ├── NastaveniCislovaniSkladuDto.cs
+│   │   ├── NovaSkladPolozkaDto.cs
+│   │   ├── SkladovyPohybPrehledDto.cs
+│   │   └── SkladPolozkaPrehledDto.cs
+│   ├── ZamestnanciDTO/
+│   │   ├── DitePrehledDto.cs
+│   │   ├── DiteUpravaDto.cs
+│   │   ├── DiteVytvoreniDto.cs
+│   │   ├── NastaveniCislovaniZamestnancuDto.cs
+│   │   ├── PartnerPrehledDto.cs
+│   │   ├── PartnerUlozeniDto.cs
+│   │   ├── ZamestnanecPrehledDto.cs
+│   │   ├── ZamestnanecUpravaDto.cs
+│   │   └── ZamestnanecVytvoreniDto.cs
+│   ├── ZpravaOperaceDto.cs
+│   └── ZvirataDTO/
+│       ├── NoveZvireDto.cs
+│       ├── UpravaZvireteDto.cs
+│       └── ZvirePrehledDto.cs
+├── Entity/ (Doménové entity)
 │   ├── AuditZaznam.cs
 │   ├── Cenik.cs
+│   ├── CisloSkladovePolozkyKonfigurace.cs
+│   ├── CisloVstupenkyKonfigurace.cs
 │   ├── CisloZamestnanceKonfigurace.cs
 │   ├── CisloZvireteKonfigurace.cs
 │   ├── Dite.cs
@@ -132,24 +163,32 @@ ZOO/
 │   ├── RodinnyStav.cs
 │   ├── TypAkce.cs
 │   ├── TypVstupenky.cs
+│   ├── TypZpravy.cs
 │   ├── UrovenLogu.cs
 │   └── ZdravotniStav.cs
-├── Logika/
+├── KonzoleVstupy/ (Jediné místo, kde se čte vstup od uživatele)
+│   ├── NastaveniSlozkyKonzole.cs
+│   ├── PokladnaKonzole.cs
+│   ├── SkladKonzole.cs
+│   ├── ZamestnanciKonzole.cs
+│   └── ZvirataKonzole.cs
+├── Logika/ (Správci a obchodní logika bez vstupu a výstupu)
 │   ├── SpravcePokladny.cs
 │   ├── SpravceSkladu.cs
 │   ├── SpravceZamestnancu.cs
 │   ├── SpravceZvirat.cs
 │   ├── Statistiky.cs
 │   ├── Transakce.cs
-│   └── VypocetCenyVstupenky.cs
-├── Menu/
+│   ├── VypocetCenyVstupenky.cs
+│   └── VysledekOperace.cs
+├── Menu/ (Interaktivní podmenu)
 │   ├── HlavniMenu.cs
 │   ├── MenuPokladna.cs
 │   ├── MenuSklad.cs
 │   ├── MenuStatistiky.cs
 │   ├── MenuZamestnanci.cs
 │   └── MenuZvirata.cs
-├── Vypisy/
+├── Vypisy/ (Třídy pro zobrazení výsledků)
 │   ├── Audity/
 │   │   └── AuditVypisy.cs
 │   ├── Pokladna/
@@ -162,15 +201,30 @@ ZOO/
 │   │   └── TechnickyZaznamVypisy.cs
 │   ├── Zamestnanci/
 │   │   └── ZamestnanciVypisy.cs
+│   ├── Zpravy/
+│   │   └── ZpravyVypisy.cs
 │   └── Zvirata/
 │       └── ZvirataVypisy.cs
-├── Zaloha/
+├── Zaloha/ (Zálohování a archivace)
 │   ├── ArchivacniSluzba.cs
 │   └── ZalohovaciSluzba.cs
 ├── Program.cs
-├── DiagramAplikace.cd
+├── DiagramTrid.cd
 └── README.md
 ```
+
+### Vrstvy a odpovědnosti
+
+- **Entity** – doménové objekty a konfigurace číselných řad
+- **Data** – repozitáře a bezpečné čtení/zápis souborů; vrací zprávy o průběhu načítání, nic nevypisuje
+- **Logika** – správci (`SpravceZvirat`, `SpravceZamestnancu`, `SpravceSkladu`, `SpravcePokladny`), `Transakce`, `Statistiky`; vrací `VysledekOperace` a DTO
+- **DTO** – přenosové objekty mezi uživatelským rozhraním a logikou (vstupy, přehledy, `ZpravaOperaceDto`)
+- **KonzoleVstupy** – dialogy, které čtou vstup od uživatele a volají logiku
+- **Vypisy** – formátované zobrazení výsledků a zpráv
+- **Menu** – navigace v aplikaci
+- **Zaloha** – ruční záloha a roční archivace; průběh vracejí jako seznam zpráv
+
+Vrstvy Data, Logika, Entity a Zaloha neobsahují žádný vstup ani výstup do konzole, takže je půjde znovu použít ve WPF nebo webové aplikaci. Pouze vrstvy KonzoleVstupy, Vypisy a Menu jsou svázané s konzolí.
 
 ---
 
@@ -193,22 +247,27 @@ ZOO/
 - **FileNameHelper** – čištění textu pro bezpečné použití jako název souboru/složky (`NazevSouboru.OcistiProNazevSouboru`)
 
 - **BarevneVypisyHelper** - barevné rozlišení zpráv v konzoli podle stupně závažnosti, nebo určení zprávy/výpisu (`VypisInformaci`)
-- 
+
 ---
 
 ## Použité techniky
 
 - OOP (třídy, vlastnosti, zapouzdření)
 - Primární konstruktory
-- **Čistá architektura a modulární struktura** – Důsledné oddělení odpovědností (SoC) rozdělením projektu do samostatných složek a vrstev (Entity, Repozitáře, Logika, Menu, Výpisy) a využití `partial` tříd pro doménové rozsekání hlavní třídy `ZOO`.
+- **Čistá architektura a modulární struktura** – Důsledné oddělení odpovědností (SoC) do vrstev Entity, Data (repozitáře), Logika, DTO, KonzoleVstupy, Vypisy a Menu. Logika ani datová vrstva neobsahují žádný vstup ani výstup do konzole.
+- DTO (Data Transfer Objects) pro přenos dat mezi uživatelským rozhraním a logikou
+- Výsledek operace (`VysledekOperace`) – správce vrací úspěch, nebo důvod selhání; neplatné vstupní hodnoty hlásí výjimka
+- Zprávy z datové vrstvy a služeb (načítání, záloha, archivace) se vracejí jako `ZpravaOperaceDto` a zobrazuje je konzolová vrstva
+- Událost `ZapisSelhal` – selhání zápisu logu nepřeruší hlavní operaci, jen se oznámí odběrateli
 - Partial třídy a metody se zdrojově generovaným regulárním výrazem (`GeneratedRegex`)
 - Enumy (kategorie skladových položek, typ skladového pohybu)
-- Delegáty pro lazy loading dat (`RegistrujNacitani` / `ZajistiData`)
+- Jednorázové načtení všech dat při startu aplikace (`Program.cs`)
 - Práce se soubory (`File.ReadAllText`, `File.WriteAllText`, `File.Copy`, `File.Replace`, `File.Move`, `File.Delete`)
 - Crash-safe zápis přes dočasný soubor a atomickou náhradu
 - Automatická obnova dat ze zálohy při poškození nebo ztrátě souboru
 - Automatizovaná roční archivace dat s retenční politikou (uchování 5 let)
-- Transakční zpracování s rollbackem v paměti při selhání zápisu (`Transakce.ProvedSUlozenim`)
+- Transakční zpracování s rollbackem v paměti při selhání zápisu (`Transakce.ProvedSUlozenim`), které vrací `VysledekOperace` s důvodem selhání
+- Unikátní čísla: konfigurovatelný prefix a počet číslic u zaměstnanců, zvířat a skladových položek; pevný 10znakový formát s posouvajícím se písmenem u vstupenek
 - Append-only auditní log s ochranou proti přepisu, vyjmutý z retenční politiky archivace
 - Validace vstupů, včetně formátové validace e-mailu
 - Try-catch bloky
@@ -225,72 +284,69 @@ ZOO/
 
 ## Ukázka kódu
 
+Konzolová vrstva čte vstup a zobrazuje výsledek, logika dostane DTO a vrátí `VysledekOperace`.
+
 ```csharp
-public void Pridat()
+// KonzoleVstupy/ZamestnanciKonzole.cs (zkráceno)
+public static void PridatZamestnance(SpravceZamestnancu spravceZamestnancu)
 {
-    Console.WriteLine("ZADÁNÍ NOVÉHO ZAMĚSTNANCE");
-    string jmeno = UpravaVstupu.ZeptejSeAUprav(
-        "", "jméno",
-        v => v,
-        s => s,
-        jeNove: true);
+    try
+    {
+        var (jmeno, prijmeni) = UpravaVstupu.ZeptejSeAUprav(
+            (jmeno: string.Empty, prijmeni: string.Empty),
+            "celé jméno (Jméno Příjmení)",
+            v => $"{v.jmeno} {v.prijmeni}".Trim(),
+            s => OsobniJmeno.Rozdel(s),
+            jeNove: true);
 
-    string prijmeni = UpravaVstupu.ZeptejSeAUprav(
-        "", "příjmení",
-        v => v,
-        s => s,
-        jeNove: true);
+        // ... další údaje (datum narození, rodné číslo, mzda, adresa, e-mail)
 
-    string pracovniPozice = UpravaVstupu.ZeptejSeAUprav(
-        "", "pracovní pozice",
-        v => v,
-        s => s,
-        jeNove: true);
+        ZamestnanecVytvoreniDto dto = new() { Jmeno = jmeno, Prijmeni = prijmeni /* ... */ };
 
-    DateOnly datumNarozeni = UpravaVstupu.ZeptejSeAUprav(
-        DateOnly.MinValue, "datum narození",
-        v => v.ToString(),
-        s => DateOnly.Parse(s),
-        jeNove: true);
+        var vysledek = spravceZamestnancu.Pridat(dto);
+        if (vysledek.Uspech)
+            VypisyDoKonzole.VypisUspech("Zaměstnanec byl úspěšně přidán.");
+        else
+            VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
+    }
+    catch (Exception ex)
+    {
+        VypisyDoKonzole.VypisVarovani($"Chyba při přidávání zaměstnance: {ex.Message}");
+    }
+}
+```
 
-    int mzda = UpravaVstupu.ZeptejSeAUprav(
-        0, "mzda",
-        v => v.ToString(),
-        s => int.Parse(s),
-        jeNove: true);
+```csharp
+// Logika/SpravceZamestnancu.cs (zkráceno) – žádný vstup ani výstup do konzole
+public VysledekOperace Pridat(ZamestnanecVytvoreniDto dto)
+{
+    var konfigurace = zoo.Zamestnanci.CisloKonfigurace;
+    long puvodniPosledniCislo = konfigurace.PosledniCislo;
+    string osobniCislo = konfigurace.DalsiCislo();
 
-    string mesto = UpravaVstupu.ZeptejSeAUprav(
-        "", "město", v => v, s => s, jeNove: true);
+    Zamestnanec novy = new(osobniCislo, dto.Jmeno, dto.Prijmeni /* ... */);
 
-    string ulice = UpravaVstupu.ZeptejSeAUprav(
-        "", "ulice a číslo popisné", v => v, s => s, jeNove: true);
-
-    string psc = UpravaVstupu.ZeptejSeAUprav(
-        "", "PSČ", v => v, s => s, jeNove: true);
-
-    string telefon = UpravaVstupu.ZeptejSeAUprav(
-        "", "telefonní číslo", v => v, s => s, jeNove: true);
-
-    string email = UpravaVstupu.ZeptejSeAUprav(
-        "", "e-mail",
-        v => v,
-        s =>
+    var vysledek = Transakce.ProvedSUlozenim(
+        akce: () => zoo.Zamestnanci.Zamestnanci.Add(novy),
+        rollback: () =>
         {
-            if (!Zamestnanec.JePlatnyEmail(s))
-                throw new FormatException("E-mail nemá platný formát (očekává se např. jmeno@domena.cz).");
-            return s;
+            zoo.Zamestnanci.Zamestnanci.Remove(novy);
+            konfigurace.PosledniCislo = puvodniPosledniCislo;
         },
-        jeNove: true);
+        ulozeni: () =>
+        {
+            zoo.Zamestnanci.UlozCisloKonfiguraci();
+            zoo.Zamestnanci.Uloz();
+        },
+        popisOperace: "přidání zaměstnance");
 
-    zoo.Zamestnanci.Add(new Zamestnanec(
-        jmeno, prijmeni, datumNarozeni, mzda, pracovniPozice,
-        mesto, ulice, psc, telefon, email));
+    if (vysledek.Uspech)
+    {
+        zoo.Zamestnanci.VytvorSlozkuZamestnance(novy);
+        zoo.Logy.ZapisAudit(AuditZaznam.Vytvor(/* ... */));
+    }
 
-    zoo.UlozZamestnance();
-
-    Console.ForegroundColor = ConsoleColor.Green;
-    Console.WriteLine("Zaměstnanec byl úspěšně přidán.");
-    Console.ResetColor();
+    return vysledek;
 }
 ```
 
@@ -302,7 +358,8 @@ public void Pridat()
 - Mzdové účetnictví
 - Export statistik
 - Automatické testy
-- GUI verze (WPF nebo MAUI)
+- GUI verze (WPF) a webová aplikace nad stejnou logikou
+- Tisk vstupenek s čárovým kódem a QR kódem
 
 ---
 
@@ -335,6 +392,8 @@ public void Pridat()
 **v1.9.2** – Začátek velkého refaktoringu celé aplikace: třída `ZOO` rozdělena na partial soubory podle domény (`ZOO.Konfigurace.cs`, `ZOO.Zamestnanci.cs`, `ZOO.Zvirata.cs`, `ZOO.Sklad.cs`, `ZOO.Pokladna.cs`, `ZOO.Logy.cs`, `ZOO.Archivace.cs`, `ZOO.Zalohovani.cs`, `ZOO.Statistiky.cs`) pro lepší čitelnost a snazší budoucí rozšiřování. Žádná změna funkčnosti pro uživatele.  
 
 **v2.0.0** - Dokončení velkého refaktoringu celé aplikace: Rozšíření evidence zaměstnanců o rodné číslo a úprava údajů o dětech (odebrány přebytečné údaje jako škola či adresa, zjednodušeno zadávání invalidity přes výběr ano/ne). Přidána možnost uplatnění daňového bonusu na manžela/manželku. Dokončení ozsáhlého refaktoringu a reorganizace projektu – vytvořena čistá architektura s oddělením odpovědností (SoC). Všechny třídy roztříděny do odpovídajících vrstev a složek (Entity, Data/Repozitare, Logika, Menu, Vypisy, Zaloha). Vyčlenění všech konzolových výpisů z datových entit i logiky do samostatných statických tříd ve složce Vypisy, čímž došlo k úplnému očištění biznis logiky i datových modelů.
+
+**v2.1.0** – Dokončení očisty logiky a datové vrstvy od konzole: přibyla vrstva DTO a `KonzoleVstupy`, správci i `Transakce` vracejí `VysledekOperace` s důvodem selhání a zálohování, archivace i načítání dat vracejí zprávy (`ZpravaOperaceDto`), které zobrazuje konzolová vrstva. Zvířata se vybírají a upravují podle ID, zaměstnanci podle osobního čísla. Přidáno unikátní číslování skladových položek (formát nastavitelný za běhu) a jednotlivých vstupenek (10 znaků s posouvajícím se písmenem); storno vstupenky podle čísla, každou vstupenku lze stornovat jen jednou. Číselné řady se ukládají společně s daty v jedné transakci. Opraven rollback ukládání zaměstnanců, skladu a pokladny – selhání zápisu se dřív neprojevilo a data v paměti se nevrátila do původního stavu.  
 
 [Aktuální verze ke stažení zde](https://github.com/AdriansRepos/EvidenceZOOCviceniUpraveno2/releases)
 
@@ -374,10 +433,12 @@ A robust, feature-rich console application built in **C# (.NET)** for comprehens
 - Restocking and dispensing with negative inventory prevention.
 - Low-stock alerts (dropping to or below minimum threshold).
 - Full history of all warehouse movements with timestamps and quantities.
+- Unique item numbers with a user-configurable format (digits only, or letters and digits via a prefix such as `S-0001`).
 
 ### Cash Register (Pokladna)
 - Ticketing system: child, adult, ZTP (disabled), senior (65+), family (full/single-parent), and group tickets.
-- Manual entry for child/adult counts on family and group tickets, with ticket cancellation (storno) support.
+- Manual entry for child/adult counts on family and group tickets.
+- Every ticket carries a unique 10-character number (one letter and nine digits, e.g. `A000000001`; once a series is exhausted the letter moves one position to the right, e.g. `0A00000001`). A ticket is cancelled (storno) by its number and can be cancelled only once.
 - Configurable pricing model with percentage-based family and group discounts adjustable at runtime.
 - Daily revenue closing reports broken down by ticket categories, plus filtered movement queries for monthly/yearly closings.
 
@@ -398,6 +459,7 @@ Data is isolated into dedicated root folders inside the user's chosen directory:
 The `config.ini` file stores the root directory path in `AppData`, while its backup (`config.ini.bak`) resides safely inside the user's data folder (`Zalohy/`), allowing seamless environment restoration after OS reinstalls or hardware changes.
 
 - **Crash-Safe Persistence:** Writes are executed via temporary `.tmp` files followed by atomic replacement (`File.Replace`) to prevent data corruption during power outages or application crashes.
+- **Number Series:** Counters for animals, employees, warehouse items and tickets are stored in separate `cislovani.json` files and saved together with the data in one transaction, so a failed write can leave at most a gap in the numbers, never a duplicate.
 - **Defensive Backups & Recovery:** Automatic restoration from backups if primary files are missing or corrupted. Supports emergency local/network backups in `LOCALAPPDATA`.
 - **Year-End Archiving & Retention:** Automatically freezes past year data into `Archive/`. Enforces a retention policy (e.g., 5 years for general records, up to 30 years for employee/payroll records complying with statutory laws).
 
@@ -407,19 +469,46 @@ The `config.ini` file stores the root directory path in `AppData`, while its bac
 
 ```text
 ZOO/
-├── Data/
-│   ├── Repozitare/
-│   │   ├── KonfiguraceRepository.cs
-│   │   ├── LogyRepository.cs
-│   │   ├── PokladnaRepository.cs
-│   │   ├── SkladRepository.cs
-│   │   ├── ZamestnanciRepository.cs
-│   │   └── ZvirataRepository.cs
-│   └── PomocneTridy/
-│       └── SouborovyPomocnik.cs
-├── Entity/ (Modular entity classes for Zoo, Employees, Animals, Warehouse, Finance)
+├── Data/ (Repositories and safe file persistence)
+│   ├── PomocneTridy/
+│   │   └── SouborovyPomocnik.cs
+│   └── Repozitare/
+│       ├── KonfiguraceRepository.cs
+│       ├── LogyRepository.cs
+│       ├── PokladnaRepository.cs
+│       ├── SkladRepository.cs
+│       ├── ZamestnanciRepository.cs
+│       └── ZvirataRepository.cs
+├── DTO/ (Data transfer objects between UI and logic)
+│   ├── PokladnaDTO/
+│   │   ├── CenikDto.cs
+│   │   ├── PokladniPohybPrehledDto.cs
+│   │   └── ProdejVstupenkyDto.cs
+│   ├── SkladDTO/
+│   │   ├── NastaveniCislovaniSkladuDto.cs
+│   │   ├── NovaSkladPolozkaDto.cs
+│   │   ├── SkladovyPohybPrehledDto.cs
+│   │   └── SkladPolozkaPrehledDto.cs
+│   ├── ZamestnanciDTO/
+│   │   ├── DitePrehledDto.cs
+│   │   ├── DiteUpravaDto.cs
+│   │   ├── DiteVytvoreniDto.cs
+│   │   ├── NastaveniCislovaniZamestnancuDto.cs
+│   │   ├── PartnerPrehledDto.cs
+│   │   ├── PartnerUlozeniDto.cs
+│   │   ├── ZamestnanecPrehledDto.cs
+│   │   ├── ZamestnanecUpravaDto.cs
+│   │   └── ZamestnanecVytvoreniDto.cs
+│   ├── ZpravaOperaceDto.cs
+│   └── ZvirataDTO/
+│       ├── NoveZvireDto.cs
+│       ├── UpravaZvireteDto.cs
+│       └── ZvirePrehledDto.cs
+├── Entity/ (Domain entities)
 │   ├── AuditZaznam.cs
 │   ├── Cenik.cs
+│   ├── CisloSkladovePolozkyKonfigurace.cs
+│   ├── CisloVstupenkyKonfigurace.cs
 │   ├── CisloZamestnanceKonfigurace.cs
 │   ├── CisloZvireteKonfigurace.cs
 │   ├── Dite.cs
@@ -437,16 +526,24 @@ ZOO/
 │   ├── RodinnyStav.cs
 │   ├── TypAkce.cs
 │   ├── TypVstupenky.cs
+│   ├── TypZpravy.cs
 │   ├── UrovenLogu.cs
 │   └── ZdravotniStav.cs
-├── Logika/ (Business logic and managers)
+├── KonzoleVstupy/ (The only place that reads user input)
+│   ├── NastaveniSlozkyKonzole.cs
+│   ├── PokladnaKonzole.cs
+│   ├── SkladKonzole.cs
+│   ├── ZamestnanciKonzole.cs
+│   └── ZvirataKonzole.cs
+├── Logika/ (Managers and business logic with no input or output)
 │   ├── SpravcePokladny.cs
 │   ├── SpravceSkladu.cs
 │   ├── SpravceZamestnancu.cs
 │   ├── SpravceZvirat.cs
 │   ├── Statistiky.cs
 │   ├── Transakce.cs
-│   └── VypocetCenyVstupenky.cs
+│   ├── VypocetCenyVstupenky.cs
+│   └── VysledekOperace.cs
 ├── Menu/ (Interactive console submenus)
 │   ├── HlavniMenu.cs
 │   ├── MenuPokladna.cs
@@ -454,7 +551,7 @@ ZOO/
 │   ├── MenuStatistiky.cs
 │   ├── MenuZamestnanci.cs
 │   └── MenuZvirata.cs
-├── Vypisy/ (Dedicated presentation and rendering classes)
+├── Vypisy/ (Presentation and rendering classes)
 │   ├── Audity/
 │   │   └── AuditVypisy.cs
 │   ├── Pokladna/
@@ -467,13 +564,15 @@ ZOO/
 │   │   └── TechnickyZaznamVypisy.cs
 │   ├── Zamestnanci/
 │   │   └── ZamestnanciVypisy.cs
+│   ├── Zpravy/
+│   │   └── ZpravyVypisy.cs
 │   └── Zvirata/
 │       └── ZvirataVypisy.cs
-├── Zaloha/ (Backups and archivings)
+├── Zaloha/ (Backups and archiving)
 │   ├── ArchivacniSluzba.cs
 │   └── ZalohovaciSluzba.cs
 ├── Program.cs
-├── DiagramAplikace.cd
+├── DiagramTrid.cd
 └── README.md
 ```
 
@@ -500,10 +599,12 @@ ZOO/
 
 ## Core Techniques & Patterns
 - OOP Principles, Primary Constructors, and Enums.
-- **Clean Architecture & SoC:** Strict separation of concerns across Entity, Repository, Logic, Menu, and Presentation layers, empowered by partial classes on the main ZOO class.
-- Crash-Safe & Transactional Updates: In-memory rollbacks on write failures (Transakce.ProvedSUlozenim).
+- **Clean Architecture & SoC:** Strict separation of concerns across Entity, Data (repositories), Logic, DTO, console input (`KonzoleVstupy`), presentation (`Vypisy`) and Menu layers. The logic and data layers contain no console input or output, so they can be reused in WPF or a web application.
+- DTOs between the UI and the logic; managers return `VysledekOperace` (success or the reason for failure), while invalid input values raise exceptions.
+- Messages from the data layer and services (loading, backup, archiving) are returned as `ZpravaOperaceDto` and rendered by the console layer; log write failures are reported through the `ZapisSelhal` event.
+- Crash-Safe & Transactional Updates: In-memory rollbacks on write failures (Transakce.ProvedSUlozenim), returning a result with the failure reason. Number series are saved first, then the data.
 - Append-Only Audit Logging: Immutable tracking of critical domain changes exempt from standard archiving retention purging.
-- Modern C# features: GeneratedRegex, Delegates for lazy loading, LINQ, and System.Text.Json serialization.
+- Modern C# features: GeneratedRegex, LINQ, and System.Text.Json serialization.
 
 ---
 
@@ -512,7 +613,8 @@ ZOO/
 - Basic & Payroll Accounting module
 - Statistical data exports
 - Automated Unit Tests
-- Graphical User Interface (WPF / MAUI)
+- Graphical User Interface (WPF) and a web application on top of the same logic
+- Ticket printing with barcode and QR code
 
 ---
 
@@ -523,6 +625,8 @@ ZOO/
 **v1.6.0 – v1.8.1:** Extended employee data, regex email validation, Ticketing Cash Register module, transactional rollbacks, and append-only audit logging.
 
 **v1.9.0 – v2.0.0:** Comprehensive refactoring into partial domain files, segmented single-file entity persistence, statutory retention policies, and complete separation of UI rendering into dedicated presentation classes (Vypisy).
+
+**v2.1.0:** Finished removing console I/O from the logic and data layers (DTO and console-input layers, `VysledekOperace`, message-returning services), unique numbering for warehouse items and individual tickets, and per-ticket cancellation.
 
 [Downolad latest release here](https://github.com/AdriansRepos/EvidenceZOOCviceniUpraveno2/releases)
 
