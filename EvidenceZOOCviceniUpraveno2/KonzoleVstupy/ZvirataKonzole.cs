@@ -50,10 +50,11 @@ internal static class ZvirataKonzole
                 DatumPrijetiZJineZoo = datumPrijetiZJineZoo
             };
 
-            if (spravceZvirat.Pridat(dto))
+            var vysledek = spravceZvirat.Pridat(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Zvíře bylo úspěšně přidáno.");
             else
-                VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo přidat.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -93,10 +94,11 @@ internal static class ZvirataKonzole
         if (zvire == null)
             return;
 
-        if (spravceZvirat.Smazat(zvire.Id))
+        var vysledek = spravceZvirat.Smazat(zvire.Id);
+        if (vysledek.Uspech)
             VypisyDoKonzole.VypisUspech($"Zvíře {zvire.Nazev} bylo smazáno.");
         else
-            VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo smazat.");
+            VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
     }
 
     public static void Upravit(SpravceZvirat spravceZvirat)
@@ -142,10 +144,11 @@ internal static class ZvirataKonzole
                 Vaha = vaha
             };
 
-            if (spravceZvirat.Upravit(dto))
+            var vysledek = spravceZvirat.Upravit(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Úprava dokončena.");
             else
-                VypisyDoKonzole.VypisVarovani("Zvíře se nepodařilo upravit.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {

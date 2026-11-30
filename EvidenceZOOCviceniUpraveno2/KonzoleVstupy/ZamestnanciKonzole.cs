@@ -123,10 +123,11 @@ internal static class ZamestnanciKonzole
                 CisloDokladu = cisloDokladu
             };
 
-            if (spravceZamestnancu.Pridat(dto))
+            var vysledek = spravceZamestnancu.Pridat(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Zaměstnanec byl úspěšně přidán.");
             else
-                VypisyDoKonzole.VypisVarovani("Zaměstnance se nepodařilo přidat.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -170,11 +171,11 @@ internal static class ZamestnanciKonzole
         if (vybrany == null)
             return;
 
-        bool smazano = spravceZamestnancu.Smazat(vybrany.OsobniCislo);
-        if (smazano)
+        var vysledek = spravceZamestnancu.Smazat(vybrany.OsobniCislo);
+        if (vysledek.Uspech)
             VypisyDoKonzole.VypisUspech($"Zaměstnanec {vybrany.Prijmeni} byl smazán.");
         else
-            VypisyDoKonzole.VypisVarovani("Zaměstnance se nepodařilo smazat.");
+            VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
     }
 
     public static void UpravitZamestnance(SpravceZamestnancu spravceZamestnancu)
@@ -301,11 +302,11 @@ internal static class ZamestnanciKonzole
                 CisloDokladu = cisloDokladu
             };
 
-            bool upraveno = spravceZamestnancu.Upravit(dto);
-            if (upraveno)
+            var vysledek = spravceZamestnancu.Upravit(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Údaje zaměstnance byly upraveny.");
             else
-                VypisyDoKonzole.VypisVarovani("Zaměstnance se nepodařilo upravit.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -433,10 +434,11 @@ internal static class ZamestnanciKonzole
                 UplatnenBonus = uplatnenBonus
             };
     
-            if (spravceZamestnancu.PridatDite(dto))
+            var vysledek = spravceZamestnancu.PridatDite(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Dítě bylo přidáno.");
             else
-                VypisyDoKonzole.VypisVarovani("Dítě se nepodařilo přidat.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -525,10 +527,11 @@ internal static class ZamestnanciKonzole
                 UplatnenBonus = uplatnenBonus
             };
     
-            if (spravceZamestnancu.UpravitDite(dto))
+            var vysledek = spravceZamestnancu.UpravitDite(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Údaje dítěte byly upraveny.");
             else
-                VypisyDoKonzole.VypisVarovani("Údaje dítěte se nepodařilo upravit.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -623,10 +626,11 @@ internal static class ZamestnanciKonzole
                 UplatnitSlevu = uplatnitSlevu
             };
     
-            if (spravceZamestnancu.UlozitPartnera(dto))
+            var vysledek = spravceZamestnancu.UlozitPartnera(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Údaje partnera byly uloženy.");
             else
-                VypisyDoKonzole.VypisVarovani("Údaje partnera se nepodařilo uložit.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -690,10 +694,11 @@ internal static class ZamestnanciKonzole
             if (vybraneDite == null)
                 return;
 
-            if (spravceZamestnancu.OdebratDite(vybranyZam.OsobniCislo, vybraneDite.RodneCislo))
+            var vysledek = spravceZamestnancu.OdebratDite(vybranyZam.OsobniCislo, vybraneDite.RodneCislo);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Dítě bylo odebráno.");
             else
-                VypisyDoKonzole.VypisVarovani("Dítě se nepodařilo odebrat.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
     }
 
     public static void OdebratPartneraZamestnanci(SpravceZamestnancu spravceZamestnancu)
@@ -719,10 +724,11 @@ internal static class ZamestnanciKonzole
             return;
         }
 
-        if (spravceZamestnancu.OdebratPartnera(vybranyZam.OsobniCislo))
+        var vysledek = spravceZamestnancu.OdebratPartnera(vybranyZam.OsobniCislo);
+        if (vysledek.Uspech)
             VypisyDoKonzole.VypisUspech("Partner byl odebrán.");
         else
-            VypisyDoKonzole.VypisVarovani("Partnera se nepodařilo odebrat.");
+            VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
     }
 
     public static void NastavitCislovaniZamestnancu(SpravceZamestnancu spravceZamestnancu)

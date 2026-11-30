@@ -45,10 +45,11 @@ internal static class SkladKonzole
                 MinimalniStav = minimalniStav
             };
 
-            if (spravceSkladu.Pridat(dto))
+            var vysledek = spravceSkladu.Pridat(dto);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech("Položka byla úspěšně přidána.");
             else
-                VypisyDoKonzole.VypisVarovani("Položku se nepodařilo přidat.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -77,10 +78,11 @@ internal static class SkladKonzole
             double pridat = UpravaVstupu.ZeptejSeAUprav(
                 0.0, "množství k naskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
 
-            if (spravceSkladu.Naskladnit(polozka.Cislo, pridat))
+            var vysledek = spravceSkladu.Naskladnit(polozka.Cislo, pridat);
+            if (vysledek.Uspech)
                 VypisyDoKonzole.VypisUspech($"Naskladněno {pridat} {polozka.Jednotka} položky {polozka.Nazev}.");
             else
-                VypisyDoKonzole.VypisVarovani("Naskladnění se nepodařilo.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
         }
         catch (Exception ex)
         {
@@ -99,9 +101,10 @@ internal static class SkladKonzole
             double odebrat = UpravaVstupu.ZeptejSeAUprav(
                 0.0, "množství k vyskladnění", v => v.ToString(), s => double.TryParse(s, out double d) ? d : 0.0, jeNove: true);
 
-            if (!spravceSkladu.Vyskladnit(polozka.Cislo, odebrat))
+            var vysledek = spravceSkladu.Vyskladnit(polozka.Cislo, odebrat);
+            if (!vysledek.Uspech)
             {
-                VypisyDoKonzole.VypisVarovani("Vyskladnění se nepodařilo.");
+                VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
                 return;
             }
 
@@ -127,10 +130,11 @@ internal static class SkladKonzole
         if (polozka == null)
             return;
 
-        if (spravceSkladu.Smazat(polozka.Cislo))
+        var vysledek = spravceSkladu.Smazat(polozka.Cislo);
+        if (vysledek.Uspech)
             VypisyDoKonzole.VypisInformaci($"Položka {polozka.Nazev} byla smazána.");
         else
-            VypisyDoKonzole.VypisVarovani("Položku se nepodařilo smazat.");
+            VypisyDoKonzole.VypisVarovani(vysledek.Chyba);
     }
 
     public static void VypisDochazejici(SpravceSkladu spravceSkladu)
