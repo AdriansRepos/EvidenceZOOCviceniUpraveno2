@@ -1,6 +1,4 @@
-﻿using BarevneVypisyHelper;
-
-namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
+﻿namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
 {
     /// <summary>
     /// Spravuje konfiguraci aplikace (config.ini), určuje kořenovou datovou složku,
@@ -38,51 +36,55 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
                 "EvidenceZOOCviceniUpraveno2", "config.ini");
 
         /// <summary>
-        /// Načte cestu ke kořenové datové složce z config.ini. 
-        /// Pokud soubor neexistuje, vyzve uživatele k zadání cesty a pokusí se obnovit konfiguraci ze zálohy.
+        /// Cesta ke konfiguračnímu souboru config.ini (pro zobrazení uživateli).
         /// </summary>
+        public static string CestaKonfigSouboru => KonfigSoubor;
 
-        public static string NactiNeboSeZeptejNaCesty()
+        /// <summary>
+        /// Načte uloženou cestu ke kořenové datové složce z config.ini.
+        /// </summary>
+        /// <returns>Uložená cesta, nebo null, pokud konfigurace ještě neexistuje (první spuštění).</returns>
+        public static string? NactiUlozenouKorenovouSlozku()
         {
             // Zajištění existence adresáře pro uložení konfiguračního souboru
             Directory.CreateDirectory(Path.GetDirectoryName(KonfigSoubor)!);
 
-            // Pokud konfigurační soubor existuje, pokusíme se načíst uloženou cestu
-            if (File.Exists(KonfigSoubor))
-            {
-                var hodnoty = NactiKlicoveHodnoty();
-                if (hodnoty.TryGetValue("korenovaSlozka", out var ulozena)
-                    && !string.IsNullOrWhiteSpace(ulozena))
-                {
-                    VypisyDoKonzole.VypisUspech($"Načtena uložená složka dat z: {KonfigSoubor}");                    
-                    return ulozena;
-                }
-            }
-                        
-            // První spuštění – výzva uživateli k zadání cesty k datům
-            VypisyDoKonzole.VypisHlavickuMenu("NASTAVENÍ SLOŽKY PRO DATA");             
-            Console.Write("\nZadej cestu ke složce pro ukládání dat: ");
-            string slozka = Console.ReadLine()!.Trim();
+            if (!File.Exists(KonfigSoubor))
+                return null;
 
-            // Kontrola, zda v zadané složce neexistuje záloha konfigurace
-            string zalohaKonfigu = ZalohaKonfigu(slozka);
+            var hodnoty = NactiKlicoveHodnoty();
 
-            if (File.Exists(zalohaKonfigu))
-            {
-                // Obnovení konfigurace ze zálohy v datové složce
-                File.Copy(zalohaKonfigu, KonfigSoubor, overwrite: true);                
-                VypisyDoKonzole.VypisUspech("V zadané složce byla nalezena záloha nastavení – config.ini obnoven, nic nebylo ztraceno.");                
+            return hodnoty.TryGetValue("korenovaSlozka", out var ulozena) && !string.IsNullOrWhiteSpace(ulozena)
+                ? ulozena
+                : null;
+        }
 
-                VytvorStrukturuSlozek(slozka);
-                return slozka;
-            }
+        /// <summary>
+        /// Pokud v zadané složce existuje záloha konfigurace, obnoví z ní config.ini
+        /// a vytvoří adresářovou strukturu.
+        /// </summary>
+        /// <returns>True, pokud byla konfigurace obnovena ze zálohy; jinak false.</returns>
+        public static bool ObnovKonfiguraciZeZalohy(string korenovaSlozka)
+        {
+            string zalohaKonfigu = ZalohaKonfigu(korenovaSlozka);
 
-            // Vytvoření adresářové struktury a zápis nové konfigurace
-            VytvorStrukturuSlozek(slozka);
-            ZapisKonfigSoubor([$"korenovaSlozka={slozka}"], slozka);
-                        
-            VypisyDoKonzole.VypisUspech($"Nastaveno. Data budou ukládána do: {slozka}");            
-            return slozka;
+            if (!File.Exists(zalohaKonfigu))
+                return false;
+
+            // Obnovení konfigurace ze zálohy v datové složce
+            File.Copy(zalohaKonfigu, KonfigSoubor, overwrite: true);
+            VytvorStrukturuSlozek(korenovaSlozka);
+
+            return true;
+        }
+
+        /// <summary>
+        /// Uloží novou kořenovou datovou složku do config.ini a vytvoří v ní adresářovou strukturu.
+        /// </summary>
+        public static void UlozKorenovouSlozku(string korenovaSlozka)
+        {
+            VytvorStrukturuSlozek(korenovaSlozka);
+            ZapisKonfigSoubor([$"korenovaSlozka={korenovaSlozka}"], korenovaSlozka);
         }
 
         /// <summary>
