@@ -1,4 +1,5 @@
 ﻿using EvidenceZOOCviceniUpraveno2.Data.Repozitare;
+using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Logika;
 using EvidenceZOOCviceniUpraveno2.Menu;
@@ -14,13 +15,20 @@ Zoo zoo = new(korenovaSlozka);
 ZpravyVypisy.VypisZpravy(new ArchivacniSluzba(zoo).ZkontrolujRocniArchivaci());
 zoo.Konfigurace.NactiExterniZalohuCestu();
 
+// Selhání zápisu logu nesmí přerušit hlavní operaci, jen se zobrazí varování.
+zoo.Logy.ZapisSelhal += text => ZpravyVypisy.VypisZpravy([ZpravaOperaceDto.Varovani(text)]);
+
 // === NAČTENÍ DAT ===
 // Jediné místo, kde se data načítají z disku. Správci ani menu už nenačítají nic sama.
-zoo.Zvirata.Nacti();
-zoo.Zamestnanci.Nacti();
-zoo.Sklad.Nacti();
-zoo.Pokladna.Nacti();
-zoo.Logy.Nacti();
+// Zprávy o obnově ze záloh a o poškozených souborech se zobrazí až po načtení všech modulů.
+ZpravyVypisy.VypisZpravy(
+[
+    .. zoo.Zvirata.Nacti(),
+    .. zoo.Zamestnanci.Nacti(),
+    .. zoo.Sklad.Nacti(),
+    .. zoo.Pokladna.Nacti(),
+    .. zoo.Logy.Nacti()
+]);
 
 // === LOGIKA ===
 SpravceZvirat spravceZvirat = new(zoo);
