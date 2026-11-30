@@ -1,13 +1,13 @@
-﻿using EvidenceZOOCviceniUpraveno2.Data.Repozitare;
-using EvidenceZOOCviceniUpraveno2.DTO;
+﻿using EvidenceZOOCviceniUpraveno2.DTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
+using EvidenceZOOCviceniUpraveno2.KonzoleVstupy;
 using EvidenceZOOCviceniUpraveno2.Logika;
 using EvidenceZOOCviceniUpraveno2.Menu;
 using EvidenceZOOCviceniUpraveno2.Vypisy;
 using EvidenceZOOCviceniUpraveno2.Zaloha;
 
 // === INICIALIZACE ===
-string korenovaSlozka = KonfiguraceRepository.NactiNeboSeZeptejNaCesty();
+string korenovaSlozka = NastaveniSlozkyKonzole.ZiskejKorenovouSlozku();
 Zoo zoo = new(korenovaSlozka);
 
 // Zkontroluje a případně provede roční archivaci – musí proběhnout
