@@ -11,7 +11,7 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
     /// Nikdy nic nevypisuje, výsledky se zapisují do technického logu a selhání se předá k zobrazení
     /// přes <see cref="VyzvedniUpozorneni"/>. Při ukončení aplikace se zálohuje případná neuložená změna.
     /// </summary>
-    sealed class AutomatickaZaloha : IDisposable
+    sealed class AutomatickaZaloha(Zoo zoo) : IDisposable
     {
         private static readonly TimeSpan PeriodaKontroly = TimeSpan.FromSeconds(30);
 
@@ -23,9 +23,7 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
 
         /// <summary>Po jak dlouhé době od poslední zálohy se zálohuje i bez klidové pauzy.</summary>
         private static readonly TimeSpan NejdelsiCekani = TimeSpan.FromMinutes(30);
-
-        private readonly Zoo zoo;
-        private readonly ZalohovaciSluzba sluzba;
+        private readonly ZalohovaciSluzba sluzba = new ZalohovaciSluzba(zoo);
 
         // Chrání stavové proměnné níže. Nikdy se neberou uvnitř něj jiné zámky.
         private readonly object stavZamek = new();
@@ -36,12 +34,6 @@ namespace EvidenceZOOCviceniUpraveno2.Zaloha
         private string? neprectenaChyba;
 
         private Timer? casovac;
-
-        public AutomatickaZaloha(Zoo zoo)
-        {
-            this.zoo = zoo;
-            sluzba = new ZalohovaciSluzba(zoo);
-        }
 
         /// <summary>
         /// Spustí sledování změn dat a pravidelnou kontrolu na pozadí.
