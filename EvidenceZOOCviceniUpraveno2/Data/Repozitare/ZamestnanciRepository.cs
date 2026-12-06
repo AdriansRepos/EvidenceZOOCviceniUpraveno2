@@ -93,8 +93,11 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// <summary> Vytvoří osobní složku zaměstnance i její odpovídající záložní strukturu. </summary>
         public void VytvorSlozkuZamestnance(Zamestnanec zam)
         {
-            Directory.CreateDirectory(SlozkaZamestnance(zam));
-            Directory.CreateDirectory(ZalohaSlozkaZamestnance(zam));
+            DatovyZamek.Proved(() =>
+            {
+                Directory.CreateDirectory(SlozkaZamestnance(zam));
+                Directory.CreateDirectory(ZalohaSlozkaZamestnance(zam));
+            });
         }
 
         /// <summary> Přejmenuje složku zaměstnance na základě změny jeho příjmení. </summary>
@@ -104,13 +107,17 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
             string staraCestaData = Path.Combine(korenovaSlozka, "Data", "Zamestnanci", stareJmeno);
             string staraCestaZaloha = Path.Combine(korenovaSlozka, "Zalohy", "Zamestnanci", stareJmeno);
 
-            // Přejmenování složky v Data
-            if (Directory.Exists(staraCestaData) && staraCestaData != SlozkaZamestnance(zam))
-                Directory.Move(staraCestaData, SlozkaZamestnance(zam));
+            // Přejmenování složek pod datovým zámkem, aby záloha nekopírovala složku uprostřed přesunu
+            DatovyZamek.Proved(() =>
+            {
+                // Přejmenování složky v Data
+                if (Directory.Exists(staraCestaData) && staraCestaData != SlozkaZamestnance(zam))
+                    Directory.Move(staraCestaData, SlozkaZamestnance(zam));
 
-            // Přejmenování složky v Zalohy
-            if (Directory.Exists(staraCestaZaloha) && staraCestaZaloha != ZalohaSlozkaZamestnance(zam))
-                Directory.Move(staraCestaZaloha, ZalohaSlozkaZamestnance(zam));
+                // Přejmenování složky v Zalohy
+                if (Directory.Exists(staraCestaZaloha) && staraCestaZaloha != ZalohaSlozkaZamestnance(zam))
+                    Directory.Move(staraCestaZaloha, ZalohaSlozkaZamestnance(zam));
+            });
         }
 
         /// <summary> Uloží specifický JSON dokument do osobní složky zaměstnance. </summary>

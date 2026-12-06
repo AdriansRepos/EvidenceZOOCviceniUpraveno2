@@ -1,4 +1,6 @@
-﻿namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
+﻿using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+
+namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
 {
     /// <summary>
     /// Spravuje konfiguraci aplikace (config.ini), určuje kořenovou datovou složku,
@@ -19,7 +21,21 @@
         /// <summary>
         /// Volitelná cesta k externímu adresáři pro provádění záloh.
         /// </summary>
-        public string? ExterniZalohaSlozka { get; private set; }
+        public string? ExterniZalohaSlozka
+        {
+            get => externiZalohaSlozka;
+            private set => externiZalohaSlozka = value;
+        }
+
+        // Čte se i z vlákna automatické zálohy, proto volatile
+        private volatile string? externiZalohaSlozka;
+
+        /// <summary>
+        /// Zda se má záloha provádět automaticky na pozadí (výchozí je zapnuto).
+        /// </summary>
+        public bool AutomatickaZalohaZapnuta => automatickaZalohaZapnuta;
+
+        private volatile bool automatickaZalohaZapnuta = true;
 
         /// <summary>
         /// Cesta k nouzovému adresáři záloh umístěnému v LocalAppData uživatele.
@@ -174,27 +190,31 @@
         /// </summary>
         public void UlozKlic(string klic, string hodnota)
         {
-            var radky = File.Exists(KonfigSoubor)
-                ? File.ReadAllLines(KonfigSoubor).ToList()
-                : [];
-
-            bool nalezeno = false;
-            // Hledání existujícího klíče a jeho aktualizace
-            for (int i = 0; i < radky.Count; i++)
+            // Čtení a zápis konfigurace pod datovým zámkem, aby se souběžné změny nepřepsaly
+            DatovyZamek.Proved(() =>
             {
-                if (radky[i].TrimStart().StartsWith(klic + "="))
+                var radky = File.Exists(KonfigSoubor)
+                    ? File.ReadAllLines(KonfigSoubor).ToList()
+                    : [];
+
+                bool nalezeno = false;
+                // Hledání existujícího klíče a jeho aktualizace
+                for (int i = 0; i < radky.Count; i++)
                 {
-                    radky[i] = $"{klic}={hodnota}";
-                    nalezeno = true;
-                    break;
+                    if (radky[i].TrimStart().StartsWith(klic + "="))
+                    {
+                        radky[i] = $"{klic}={hodnota}";
+                        nalezeno = true;
+                        break;
+                    }
                 }
-            }
 
-            // Pokud klíč neexistoval, přidáme jej na konec
-            if (!nalezeno)
-                radky.Add($"{klic}={hodnota}");
+                // Pokud klíč neexistoval, přidáme jej na konec
+                if (!nalezeno)
+                    radky.Add($"{klic}={hodnota}");
 
-            ZapisKonfigSoubor(radky, KorenovaSlozka);
+                ZapisKonfigSoubor(radky, KorenovaSlozka);
+            });
         }
 
         /// <summary>
@@ -204,13 +224,17 @@
             => Path.Combine(korenovaSlozka, "Zalohy", "config.ini.bak");
 
         /// <summary>
-        /// Načte nastavenou cestu k externí záloze z konfiguračního souboru.
+        /// Načte nastavení záloh z config.ini: cestu k externí záloze a zapnutí automatické zálohy.
         /// </summary>
-        public void NactiExterniZalohuCestu()
+        public void NactiNastaveniZalohy()
         {
             var hodnoty = NactiKlicoveHodnoty();
+
             if (hodnoty.TryGetValue("externiZaloha", out var cesta) && !string.IsNullOrWhiteSpace(cesta))
                 ExterniZalohaSlozka = cesta;
+
+            if (hodnoty.TryGetValue("automatickaZaloha", out var automaticka))
+                automatickaZalohaZapnuta = automaticka.Trim() != "0";
         }
 
         /// <summary>
@@ -220,6 +244,15 @@
         {
             ExterniZalohaSlozka = string.IsNullOrWhiteSpace(cesta) ? null : cesta;
             UlozKlic("externiZaloha", ExterniZalohaSlozka ?? "");
+        }
+
+        /// <summary>
+        /// Zapne nebo vypne automatickou zálohu na pozadí a uloží volbu do konfiguračního souboru.
+        /// </summary>
+        public void NastavitAutomatickouZalohu(bool zapnuto)
+        {
+            automatickaZalohaZapnuta = zapnuto;
+            UlozKlic("automatickaZaloha", zapnuto ? "1" : "0");
         }
     }
 }

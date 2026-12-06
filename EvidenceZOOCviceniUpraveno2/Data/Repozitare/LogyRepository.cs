@@ -77,8 +77,12 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// </summary>
         public void ZapisAudit(AuditZaznam zaznam)
         {
-            AuditLog.Add(zaznam);
-            UlozLog(AuditLog, SouborAuditLogu, ZalohaAuditLogu, "auditního logu");
+            // Logy zapisuje hlavní vlákno i záloha na pozadí, proto vždy pod datovým zámkem
+            DatovyZamek.Proved(() =>
+            {
+                AuditLog.Add(zaznam);
+                UlozLog(AuditLog, SouborAuditLogu, ZalohaAuditLogu, "auditního logu");
+            });
         }
 
         /// <summary>
@@ -86,8 +90,11 @@ namespace EvidenceZOOCviceniUpraveno2.Data.Repozitare
         /// </summary>
         public void ZapisTechnickyLog(UrovenLogu uroven, string zprava)
         {
-            TechnickyLog.Add(new TechnickyZaznam(uroven, zprava, DateTime.Now));
-            UlozLog(TechnickyLog, SouborTechnickehoLogu, ZalohaTechnickehoLogu, "technického logu");
+            DatovyZamek.Proved(() =>
+            {
+                TechnickyLog.Add(new TechnickyZaznam(uroven, zprava, DateTime.Now));
+                UlozLog(TechnickyLog, SouborTechnickehoLogu, ZalohaTechnickehoLogu, "technického logu");
+            });
         }
 
         /// <summary>
