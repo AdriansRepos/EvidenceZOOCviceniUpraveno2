@@ -1,4 +1,5 @@
-﻿using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
+﻿using EvidenceZOOCviceniUpraveno2.Data.PomocneTridy;
+using EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO;
 using EvidenceZOOCviceniUpraveno2.Entity;
 using EvidenceZOOCviceniUpraveno2.Enumy;
 
@@ -424,13 +425,19 @@ namespace EvidenceZOOCviceniUpraveno2.Logika
                 throw new ArgumentOutOfRangeException(nameof(dto), "Poslední vydané číslo nemůže být záporné.");
 
             var konfigurace = zoo.Zamestnanci.CisloKonfigurace;
-            konfigurace.Prefix = dto.Prefix ?? string.Empty;
-            konfigurace.PocetCislic = dto.PocetCislic;
-            konfigurace.PosledniCislo = dto.PosledniCislo;
 
-            zoo.Zamestnanci.UlozCisloKonfiguraci();
+            // Změna a uložení řady pod datovým zámkem
+            return DatovyZamek.Proved(() =>
+            {
+                konfigurace.Prefix = dto.Prefix ?? string.Empty;
+                konfigurace.PocetCislic = dto.PocetCislic;
+                konfigurace.PosledniCislo = dto.PosledniCislo;
 
-            return konfigurace.UkazkaDalsihoCisla();
+                zoo.Zamestnanci.UlozCisloKonfiguraci();
+                DatovyZamek.OznamZmenu();
+
+                return konfigurace.UkazkaDalsihoCisla();
+            });
         }
     }
 }
