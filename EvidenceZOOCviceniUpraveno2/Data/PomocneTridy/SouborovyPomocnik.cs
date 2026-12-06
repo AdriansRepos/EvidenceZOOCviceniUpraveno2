@@ -120,18 +120,22 @@ namespace EvidenceZOOCviceniUpraveno2.Data.PomocneTridy
         /// </summary>
         public static void ZapisSouborSeZalohou(string cilovySoubor, string zalohovySoubor, string obsah)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(cilovySoubor)!);
-            Directory.CreateDirectory(Path.GetDirectoryName(zalohovySoubor)!);
+            // Zápis pod datovým zámkem, aby záloha na pozadí nekopírovala soubor uprostřed výměny
+            DatovyZamek.Proved(() =>
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(cilovySoubor)!);
+                Directory.CreateDirectory(Path.GetDirectoryName(zalohovySoubor)!);
 
-            // Zápis do dočasného souboru zamezuje poškození souboru v případě přerušení procesu
-            string docasny = cilovySoubor + ".tmp";
-            File.WriteAllText(docasny, obsah);
+                // Zápis do dočasného souboru zamezuje poškození souboru v případě přerušení procesu
+                string docasny = cilovySoubor + ".tmp";
+                File.WriteAllText(docasny, obsah);
 
-            // Výměna dočasného souboru za cílový se zachováním zálohy
-            if (File.Exists(cilovySoubor))
-                File.Replace(docasny, cilovySoubor, zalohovySoubor);
-            else
-                File.Move(docasny, cilovySoubor);
+                // Výměna dočasného souboru za cílový se zachováním zálohy
+                if (File.Exists(cilovySoubor))
+                    File.Replace(docasny, cilovySoubor, zalohovySoubor);
+                else
+                    File.Move(docasny, cilovySoubor);
+            });
         }
     }
 }
