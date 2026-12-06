@@ -7,6 +7,7 @@ namespace EvidenceZOOCviceniUpraveno2.Menu;
 
 internal sealed class HlavniMenu(
     Zoo zoo,
+    AutomatickaZaloha automatickaZaloha,
     MenuZvirata menuZvirata,
     MenuZamestnanci menuZamestnanci,
     MenuSklad menuSklad,
@@ -14,6 +15,7 @@ internal sealed class HlavniMenu(
     MenuStatistiky menuStatistiky)
 {
     private readonly Zoo zoo = zoo;
+    private readonly AutomatickaZaloha automatickaZaloha = automatickaZaloha;
     private readonly MenuZvirata menuZvirata = menuZvirata;
     private readonly MenuZamestnanci menuZamestnanci = menuZamestnanci;
     private readonly MenuSklad menuSklad = menuSklad;
@@ -25,6 +27,13 @@ internal sealed class HlavniMenu(
         char volba;
         do
         {
+            // Selhání automatické zálohy se ukáže až tady, aby nepřerušilo psaní uživatele
+            string? upozorneni = automatickaZaloha.VyzvedniUpozorneni();
+            if (upozorneni != null)
+                VypisyDoKonzole.VypisVarovani(upozorneni);
+
+            string stavAutomatickeZalohy = zoo.Konfigurace.AutomatickaZalohaZapnuta ? "zapnuta" : "vypnuta";
+
             VypisyDoKonzole.VypisHlavickuMenu("HLAVNÍ MENU");
             VypisyDoKonzole.VypisTeloMenu(
                 "1. Zvířata",
@@ -34,6 +43,7 @@ internal sealed class HlavniMenu(
                 "5. Statistiky",
                 "6. Zálohovat teď",
                 "7. Nastavit cestu k externí záloze",
+                $"8. Automatická záloha na pozadí: {stavAutomatickeZalohy} (přepnout)",
                 "k. Konec programu"
             );
 
@@ -60,10 +70,13 @@ internal sealed class HlavniMenu(
                     menuStatistiky.Zobraz();
                     break;
                 case '6':
-                    ZpravyVypisy.VypisZpravy(new ZalohovaciSluzba(zoo).ProvedRucniZalohu());
+                    ZpravyVypisy.VypisZpravy(new ZalohovaciSluzba(zoo).ProvedZalohu().Zpravy);
                     break;
                 case '7':
                     NastavitExterniZalohu();
+                    break;
+                case '8':
+                    PrepnoutAutomatickouZalohu();
                     break;
                 case 'k':
                     break;
@@ -81,5 +94,22 @@ internal sealed class HlavniMenu(
 
         zoo.Konfigurace.NastavitExterniZalohuCestu(cesta);
         VypisyDoKonzole.VypisUspech("Nastavení uloženo.");
+    }
+
+    private void PrepnoutAutomatickouZalohu()
+    {
+        try
+        {
+            bool zapnuto = !zoo.Konfigurace.AutomatickaZalohaZapnuta;
+            zoo.Konfigurace.NastavitAutomatickouZalohu(zapnuto);
+
+            VypisyDoKonzole.VypisUspech(zapnuto
+                ? "Automatická záloha na pozadí byla zapnuta."
+                : "Automatická záloha na pozadí byla vypnuta.");
+        }
+        catch (Exception ex)
+        {
+            VypisyDoKonzole.VypisVarovani($"Nastavení se nepodařilo uložit: {ex.Message}");
+        }
     }
 }
