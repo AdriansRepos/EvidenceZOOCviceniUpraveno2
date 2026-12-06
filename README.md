@@ -91,6 +91,9 @@ Ukládání neprobíhá přímým přepsáním souboru, ale přes dočasný soub
 **Číselné řady**  
 Číselné řady zvířat, zaměstnanců, skladových položek a vstupenek se ukládají do samostatných souborů `cislovani.json` v podsložkách jednotlivých modulů. Při přidání nového záznamu se řada ukládá společně s daty v jedné transakci a nejdřív, takže při selhání zápisu může vzniknout nanejvýš mezera v číslech, nikdy duplicitní číslo.
 
+**Automatická záloha na pozadí**  
+Po změně dat aplikace sama potichu vytvoří verzovaný snímek celé datové složky: nejdřív do místního úložiště, potom na externí médium, pokud je nastaveno. Zálohuje se po klidové pauze (nejméně 15 minut od předchozí zálohy) a při ukončení aplikace. Uchovává se posledních 10 snímků a nejnovější snímek z každého z posledních 7 dní. Všechny operace, které mění data, běží pod společným datovým zámkem (`DatovyZamek`), takže záloha vždy zachytí konzistentní stav. Pomalá nebo nedostupná externí cesta záloze v práci nepřekáží. Selhání se zapíše do technického logu a ukáže v hlavním menu. Automatiku lze v hlavním menu zapnout a vypnout.
+
 **Defenzivní zálohování**  
 Kromě běžné crash-safe zálohy (`Zalohy/`) lze ručně spustit zálohu celé datové složky na dvě nezávislá místa – nouzovou zálohu v `LOCALAPPDATA` a volitelnou externí/síťovou cestu nastavenou v menu. Chrání proti ztrátě nebo poškození celé kořenové datové složky, ne jen jednotlivých souborů.
 
@@ -108,6 +111,7 @@ Datové soubory jsou platné vždy jen do konce kalendářního roku. Při každ
 ZOO/
 ├── Data/ (Repozitáře a bezpečné ukládání souborů)
 │   ├── PomocneTridy/
+│   │   ├── DatovyZamek.cs
 │   │   └── SouborovyPomocnik.cs
 │   └── Repozitare/
 │       ├── KonfiguraceRepository.cs
@@ -207,6 +211,8 @@ ZOO/
 │       └── ZvirataVypisy.cs
 ├── Zaloha/ (Zálohování a archivace)
 │   ├── ArchivacniSluzba.cs
+│   ├── AutomatickaZaloha.cs
+│   ├── VysledekZalohy.cs
 │   └── ZalohovaciSluzba.cs
 ├── Program.cs
 ├── DiagramTrid.cd
@@ -262,6 +268,7 @@ Vrstvy Data, Logika, Entity a Zaloha neobsahují žádný vstup ani výstup do k
 - Partial třídy a metody se zdrojově generovaným regulárním výrazem (`GeneratedRegex`)
 - Enumy (kategorie skladových položek, typ skladového pohybu)
 - Jednorázové načtení všech dat při startu aplikace (`Program.cs`)
+- Společný datový zámek (`DatovyZamek`) a automatická záloha na pozadí (`AutomatickaZaloha`), která nikdy nevypisuje do konzole
 - Práce se soubory (`File.ReadAllText`, `File.WriteAllText`, `File.Copy`, `File.Replace`, `File.Move`, `File.Delete`)
 - Crash-safe zápis přes dočasný soubor a atomickou náhradu
 - Automatická obnova dat ze zálohy při poškození nebo ztrátě souboru
@@ -393,7 +400,9 @@ public VysledekOperace Pridat(ZamestnanecVytvoreniDto dto)
 
 **v2.0.0** - Dokončení velkého refaktoringu celé aplikace: Rozšíření evidence zaměstnanců o rodné číslo a úprava údajů o dětech (odebrány přebytečné údaje jako škola či adresa, zjednodušeno zadávání invalidity přes výběr ano/ne). Přidána možnost uplatnění daňového bonusu na manžela/manželku. Dokončení ozsáhlého refaktoringu a reorganizace projektu – vytvořena čistá architektura s oddělením odpovědností (SoC). Všechny třídy roztříděny do odpovídajících vrstev a složek (Entity, Data/Repozitare, Logika, Menu, Vypisy, Zaloha). Vyčlenění všech konzolových výpisů z datových entit i logiky do samostatných statických tříd ve složce Vypisy, čímž došlo k úplnému očištění biznis logiky i datových modelů.
 
-**v2.1.0** – Dokončení očisty logiky a datové vrstvy od konzole: přibyla vrstva DTO a `KonzoleVstupy`, správci i `Transakce` vracejí `VysledekOperace` s důvodem selhání a zálohování, archivace i načítání dat vracejí zprávy (`ZpravaOperaceDto`), které zobrazuje konzolová vrstva. Zvířata se vybírají a upravují podle ID, zaměstnanci podle osobního čísla. Přidáno unikátní číslování skladových položek (formát nastavitelný za běhu) a jednotlivých vstupenek (10 znaků s posouvajícím se písmenem); storno vstupenky podle čísla, každou vstupenku lze stornovat jen jednou. Číselné řady se ukládají společně s daty v jedné transakci. Opraven rollback ukládání zaměstnanců, skladu a pokladny – selhání zápisu se dřív neprojevilo a data v paměti se nevrátila do původního stavu.  
+**v2.1.0** – Dokončení očisty logiky a datové vrstvy od konzole: přibyla vrstva DTO a `KonzoleVstupy`, správci i `Transakce` vracejí `VysledekOperace` s důvodem selhání a zálohování, archivace i načítání dat vracejí zprávy (`ZpravaOperaceDto`), které zobrazuje konzolová vrstva. Zvířata se vybírají a upravují podle ID, zaměstnanci podle osobního čísla. Přidáno unikátní číslování skladových položek (formát nastavitelný za běhu) a jednotlivých vstupenek (10 znaků s posouvajícím se písmenem); storno vstupenky podle čísla, každou vstupenku lze stornovat jen jednou. Číselné řady se ukládají společně s daty v jedné transakci.
+
+**v2.2.0** - Přidána automatická záloha na pozadí s verzovanými snímky, chráněná společným datovým zámkem. Opraven rollback ukládání zaměstnanců, skladu a pokladny – selhání zápisu se dřív neprojevilo a data v paměti se nevrátila do původního stavu.
 
 [Aktuální verze ke stažení zde](https://github.com/AdriansRepos/EvidenceZOOCviceniUpraveno2/releases)
 
@@ -460,6 +469,7 @@ The `config.ini` file stores the root directory path in `AppData`, while its bac
 
 - **Crash-Safe Persistence:** Writes are executed via temporary `.tmp` files followed by atomic replacement (`File.Replace`) to prevent data corruption during power outages or application crashes.
 - **Number Series:** Counters for animals, employees, warehouse items and tickets are stored in separate `cislovani.json` files and saved together with the data in one transaction, so a failed write can leave at most a gap in the numbers, never a duplicate.
+- **Automatic Background Backup:** After data changes the app silently creates a versioned snapshot of the whole data folder, first to local storage and then to the external medium if configured. It runs after a quiet period (at least 15 minutes since the previous backup) and on exit, keeping the latest 10 snapshots plus the newest one from each of the last 7 days. All data-changing operations run under one shared data lock (`DatovyZamek`), so a backup always captures a consistent state, and a slow or unavailable external path never blocks normal work. Failures go to the technical log and are shown in the main menu; the automation can be switched on or off there.
 - **Defensive Backups & Recovery:** Automatic restoration from backups if primary files are missing or corrupted. Supports emergency local/network backups in `LOCALAPPDATA`.
 - **Year-End Archiving & Retention:** Automatically freezes past year data into `Archive/`. Enforces a retention policy (e.g., 5 years for general records, up to 30 years for employee/payroll records complying with statutory laws).
 
@@ -469,8 +479,9 @@ The `config.ini` file stores the root directory path in `AppData`, while its bac
 
 ```text
 ZOO/
-├── Data/ (Repositories and safe file persistence)
+├── Data/ (Repozitáře a bezpečné ukládání souborů)
 │   ├── PomocneTridy/
+│   │   ├── DatovyZamek.cs
 │   │   └── SouborovyPomocnik.cs
 │   └── Repozitare/
 │       ├── KonfiguraceRepository.cs
@@ -479,7 +490,7 @@ ZOO/
 │       ├── SkladRepository.cs
 │       ├── ZamestnanciRepository.cs
 │       └── ZvirataRepository.cs
-├── DTO/ (Data transfer objects between UI and logic)
+├── DTO/ (Přenosové objekty mezi uživatelským rozhraním a logikou)
 │   ├── PokladnaDTO/
 │   │   ├── CenikDto.cs
 │   │   ├── PokladniPohybPrehledDto.cs
@@ -504,7 +515,7 @@ ZOO/
 │       ├── NoveZvireDto.cs
 │       ├── UpravaZvireteDto.cs
 │       └── ZvirePrehledDto.cs
-├── Entity/ (Domain entities)
+├── Entity/ (Doménové entity)
 │   ├── AuditZaznam.cs
 │   ├── Cenik.cs
 │   ├── CisloSkladovePolozkyKonfigurace.cs
@@ -529,13 +540,13 @@ ZOO/
 │   ├── TypZpravy.cs
 │   ├── UrovenLogu.cs
 │   └── ZdravotniStav.cs
-├── KonzoleVstupy/ (The only place that reads user input)
+├── KonzoleVstupy/ (Jediné místo, kde se čte vstup od uživatele)
 │   ├── NastaveniSlozkyKonzole.cs
 │   ├── PokladnaKonzole.cs
 │   ├── SkladKonzole.cs
 │   ├── ZamestnanciKonzole.cs
 │   └── ZvirataKonzole.cs
-├── Logika/ (Managers and business logic with no input or output)
+├── Logika/ (Správci a obchodní logika bez vstupu a výstupu)
 │   ├── SpravcePokladny.cs
 │   ├── SpravceSkladu.cs
 │   ├── SpravceZamestnancu.cs
@@ -544,14 +555,14 @@ ZOO/
 │   ├── Transakce.cs
 │   ├── VypocetCenyVstupenky.cs
 │   └── VysledekOperace.cs
-├── Menu/ (Interactive console submenus)
+├── Menu/ (Interaktivní podmenu)
 │   ├── HlavniMenu.cs
 │   ├── MenuPokladna.cs
 │   ├── MenuSklad.cs
 │   ├── MenuStatistiky.cs
 │   ├── MenuZamestnanci.cs
 │   └── MenuZvirata.cs
-├── Vypisy/ (Presentation and rendering classes)
+├── Vypisy/ (Třídy pro zobrazení výsledků)
 │   ├── Audity/
 │   │   └── AuditVypisy.cs
 │   ├── Pokladna/
@@ -568,8 +579,10 @@ ZOO/
 │   │   └── ZpravyVypisy.cs
 │   └── Zvirata/
 │       └── ZvirataVypisy.cs
-├── Zaloha/ (Backups and archiving)
+├── Zaloha/ (Zálohování a archivace)
 │   ├── ArchivacniSluzba.cs
+│   ├── AutomatickaZaloha.cs
+│   ├── VysledekZalohy.cs
 │   └── ZalohovaciSluzba.cs
 ├── Program.cs
 ├── DiagramTrid.cd
@@ -601,6 +614,7 @@ ZOO/
 - OOP Principles, Primary Constructors, and Enums.
 - **Clean Architecture & SoC:** Strict separation of concerns across Entity, Data (repositories), Logic, DTO, console input (`KonzoleVstupy`), presentation (`Vypisy`) and Menu layers. The logic and data layers contain no console input or output, so they can be reused in WPF or a web application.
 - DTOs between the UI and the logic; managers return `VysledekOperace` (success or the reason for failure), while invalid input values raise exceptions.
+- A shared data lock (`DatovyZamek`) and a background backup (`AutomatickaZaloha`) that never prints to the console.
 - Messages from the data layer and services (loading, backup, archiving) are returned as `ZpravaOperaceDto` and rendered by the console layer; log write failures are reported through the `ZapisSelhal` event.
 - Crash-Safe & Transactional Updates: In-memory rollbacks on write failures (Transakce.ProvedSUlozenim), returning a result with the failure reason. Number series are saved first, then the data.
 - Append-Only Audit Logging: Immutable tracking of critical domain changes exempt from standard archiving retention purging.
@@ -626,7 +640,9 @@ ZOO/
 
 **v1.9.0 – v2.0.0:** Comprehensive refactoring into partial domain files, segmented single-file entity persistence, statutory retention policies, and complete separation of UI rendering into dedicated presentation classes (Vypisy).
 
-**v2.1.0:** Finished removing console I/O from the logic and data layers (DTO and console-input layers, `VysledekOperace`, message-returning services), unique numbering for warehouse items and individual tickets, and per-ticket cancellation.
+**v2.1.0:** Finished removing console I/O from the logic and data layers (DTO and console-input layers, `VysledekOperace`, message-returning services), unique numbering for warehouse items and individual tickets, and per-ticket cancellation. 
+
+**v2.2.0** - Added versioned automatic background backups guarded by a shared data lock.
 
 [Downolad latest release here](https://github.com/AdriansRepos/EvidenceZOOCviceniUpraveno2/releases)
 
