@@ -1,0 +1,569 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.PomocneTridy.DatovyZamek" Collapsed="true">
+    <Position X="2.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAIAAAAAAAAAAAAAAgAAAAAAQAAAEAAAAA=</HashCode>
+      <FileName>Data\PomocneTridy\DatovyZamek.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.PomocneTridy.SouborovyPomocnik" Collapsed="true">
+    <Position X="14.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAEAAAAAACAAgAAAAAAAAAAAAAAAAABAAAAAAAA=</HashCode>
+      <FileName>Data\PomocneTridy\SouborovyPomocnik.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.KonfiguraceRepository" Collapsed="true">
+    <Position X="12.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAkBYUBAAAASQABAAAAIAQAAAgAAAAEAAAAkgAABAAA=</HashCode>
+      <FileName>Data\Repozitare\KonfiguraceRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.LogyRepository" Collapsed="true">
+    <Position X="14.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQAAAAIgAEQgAgAAAAACAAAEAAAAAAABAIAAARBAAAA=</HashCode>
+      <FileName>Data\Repozitare\LogyRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.PokladnaRepository" Collapsed="true">
+    <Position X="9.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQoYAAJgABAAAAAAAAACEAAAgAAAIAAEAAAAAAVAAAI=</HashCode>
+      <FileName>Data\Repozitare\PokladnaRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.SkladRepository" Collapsed="true">
+    <Position X="11" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQMLQABiABAAEAAAAAACAAAAAAAiAgABYCAAAAAAAAA=</HashCode>
+      <FileName>Data\Repozitare\SkladRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.ZamestnanciRepository" Collapsed="true">
+    <Position X="7.5" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQIJAApiAJAAAAAAEAACAAAABAAEAAABAAAAABBABAA=</HashCode>
+      <FileName>Data\Repozitare\ZamestnanciRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Data.Repozitare.ZvirataRepository" Collapsed="true">
+    <Position X="11" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AQIIAIJgABAAAAABAAACAEAIAAAAAAAAAAAAAABBACA=</HashCode>
+      <FileName>Data\Repozitare\ZvirataRepository.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO.CenikDto" Collapsed="true">
+    <Position X="9.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AgAAAAAAAAAgIAAAAAAgAAAAAAAAAABCAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\PokladnaDTO\CenikDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO.PokladniPohybPrehledDto" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="14.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAABAAAAAKAAAAAAAAADAECAAAIAACAAAAIAAAAAAA=</HashCode>
+      <FileName>DTO\PokladnaDTO\PokladniPohybPrehledDto.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.PokladnaDTO.ProdejVstupenkyDto" Collapsed="true">
+    <Position X="0.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAABAAAAAIIAAAAAAAABAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\PokladnaDTO\ProdejVstupenkyDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.SkladDTO.NastaveniCislovaniSkladuDto" Collapsed="true">
+    <Position X="9.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAAAAAAEAAAAAAACAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\SkladDTO\NastaveniCislovaniSkladuDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.SkladDTO.NovaSkladPolozkaDto" Collapsed="true">
+    <Position X="14.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gIAAAQAAAAAAACAAAAABAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\SkladDTO\NovaSkladPolozkaDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.SkladDTO.SkladovyPohybPrehledDto" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="7.5" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAAAAAAACACQAAAAAAAACAACAAAAAAAAAAAIAAAAAAA=</HashCode>
+      <FileName>DTO\SkladDTO\SkladovyPohybPrehledDto.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.SkladDTO.SkladPolozkaPrehledDto" Collapsed="true">
+    <Position X="9.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gIAAAQAAAAAAACAAgAABAAAAAAAAAAAAAEAAAAAAAAA=</HashCode>
+      <FileName>DTO\SkladDTO\SkladPolozkaPrehledDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.DitePrehledDto" Collapsed="true">
+    <Position X="5.75" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAAAAAAAAAAAAAIEFAIAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\DitePrehledDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.DiteUpravaDto" Collapsed="true">
+    <Position X="7.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAAAAAAAAAAAAAIEFAIAAAAAABABAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\DiteUpravaDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.DiteVytvoreniDto" Collapsed="true">
+    <Position X="9.25" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAAAAAAAAAAAAAIEFAIAAAAAABAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\DiteVytvoreniDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.NastaveniCislovaniZamestnancuDto" Collapsed="true">
+    <Position X="11" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAEAAAAAAAEAAAAAAACAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\NastaveniCislovaniZamestnancuDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.PartnerPrehledDto" Collapsed="true">
+    <Position X="4" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAADAAAgAAAAAAAAAAAAAFAIAAAAAAEAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\PartnerPrehledDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.PartnerUlozeniDto" Collapsed="true">
+    <Position X="5.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAADAAAgAAAAAAAAAAAAAFAIAAAAAAFAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\PartnerUlozeniDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.ZamestnanecPrehledDto" Collapsed="true">
+    <Position X="12.75" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAABAAAAAiAACAACCQAAEBAIAABAAAEEAAAAAQABAAg=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\ZamestnanecPrehledDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.ZamestnanecUpravaDto" Collapsed="true">
+    <Position X="14.5" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAABAAAAAiAACAACCQAAEBAIAABAAAEEAAAAAAABAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\ZamestnanecUpravaDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZamestnanciDTO.ZamestnanecVytvoreniDto" Collapsed="true">
+    <Position X="0.5" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAABAAAAAiAACAACAQAAEBAIAABAAAEEAAAAAAABAAA=</HashCode>
+      <FileName>DTO\ZamestnanciDTO\ZamestnanecVytvoreniDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZvirataDTO.NoveZvireDto" Collapsed="true">
+    <Position X="0.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAQAAAAAAAAAQAAAAEEAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZvirataDTO\NoveZvireDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZvirataDTO.UpravaZvireteDto" Collapsed="true">
+    <Position X="0.5" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAQAAAAAAAAAAAAAAEEAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZvirataDTO\UpravaZvireteDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZvirataDTO.ZvirePrehledDto" Collapsed="true">
+    <Position X="0.5" Y="8.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAQAAAAAAIAAAAAAAEEAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>DTO\ZvirataDTO\ZvirePrehledDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.DTO.ZpravaOperaceDto" Collapsed="true">
+    <Position X="5.75" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAIAAAAAAAAAIAAAAAAAAAQBAAACAAAAAA=</HashCode>
+      <FileName>DTO\ZpravaOperaceDto.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.AuditZaznam" Collapsed="true">
+    <Position X="4" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAACAAAASQAAAADAAAAAAAAAAAAAACAAAACAAAAAA=</HashCode>
+      <FileName>Entity\AuditZaznam.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Cenik" Collapsed="true">
+    <Position X="7.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AgAAAAAAAAAgIAAAAAAgAAAAAAAAAABCAAAAAAAAAAA=</HashCode>
+      <FileName>Entity\Ceník.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.CisloSkladovePolozkyKonfigurace" Collapsed="true">
+    <Position X="11" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAEAAAABAAEAAAAAAACAAAAAAAAAAAAAAAAIAA=</HashCode>
+      <FileName>Entity\CisloSkladovePolozkyKonfigurace.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.CisloVstupenkyKonfigurace" Collapsed="true">
+    <Position X="12.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAEAAAABAAAAAAgAACAAAAAIAAAAAAAAAAAIAA=</HashCode>
+      <FileName>Entity\CisloVstupenkyKonfigurace.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.CisloZamestnanceKonfigurace" Collapsed="true">
+    <Position X="14.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAIAAAAEAAAABAAEAAAAAAACAAAAAAAAAAAAAAAAIAA=</HashCode>
+      <FileName>Entity\CisloZamestnanceKonfigurace.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.CisloZvireteKonfigurace" Collapsed="true">
+    <Position X="0.5" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAEAAIAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Entity\CisloZvireteKonfigurace.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Dite" Collapsed="true">
+    <Position X="4" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAABAAAQAAAAAAAAAAAIEFAIAAAAAAAAAAAAAAAAIAA=</HashCode>
+      <FileName>Entity\Dite.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Partner" Collapsed="true">
+    <Position X="2.25" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAADAAAwAAAAAAAAAAAAAFAIAAAAAAEAAAAAAAAAIAA=</HashCode>
+      <FileName>Entity\Partner.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.PokladniPohyb" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="12.75" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAIBAAAAAKAAAAEAAAABAECAAAIAACAAAAIAAAAAAA=</HashCode>
+      <FileName>Entity\PokladniPohyb.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.SkladovaPolozka" Collapsed="true">
+    <Position X="4" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>wIAAAQAAAAAAACAEgAABAAAAAAAAAAAAAEAAAAAAAAA=</HashCode>
+      <FileName>Entity\SkladovaPolozka.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.SkladovyPohyb" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="5.75" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>gAAAAAAACACQAAAEAAAAAAACAAAAAAAAAAAIAAAAAAA=</HashCode>
+      <FileName>Entity\SkladovyPohyb.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.TechnickyZaznam" Collapsed="true">
+    <Position X="11" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAQAAAAAAAAAAAAAAAABAAAAAAAAAAAgAAA=</HashCode>
+      <FileName>Entity\TechnickyZaznam.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Zamestnanec" Collapsed="true">
+    <Position X="11" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>CAABAAAQAiAACKAiDQAgEBAIAABAAQEEAAAAAQABIAg=</HashCode>
+      <FileName>Entity\Zamestnanec.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.ZdravotniZaznam" Collapsed="true">
+    <Position X="2.25" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAACAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Entity\ZdravotniZaznam.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Zoo" Collapsed="true">
+    <Position X="4" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAQCAAAEAAAAAACAAEAAAAAAAAAAAAAAAAAABAA=</HashCode>
+      <FileName>Entity\Zoo.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Entity.Zvire" Collapsed="true">
+    <Position X="14.5" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QAACAQAAAAAAIAAQAAAAEEAAAAAAAAAAEAAAAAAAAAA=</HashCode>
+      <FileName>Entity\Zvire.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.KonzoleVstupy.NastaveniSlozkyKonzole" Collapsed="true">
+    <Position X="12.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAABAAAAAAA=</HashCode>
+      <FileName>KonzoleVstupy\NastaveniSlozkyKonzole.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.KonzoleVstupy.PokladnaKonzole" Collapsed="true">
+    <Position X="7.5" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAhBAAAIAAAAAAAAAAACAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>KonzoleVstupy\PokladnaKonzole.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.KonzoleVstupy.SkladKonzole" Collapsed="true">
+    <Position X="2.25" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAgEYACAAAACAgBAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>KonzoleVstupy\SkladKonzole.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.KonzoleVstupy.ZamestnanciKonzole" Collapsed="true">
+    <Position X="5.75" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAQAAoAQAgAABCAgAAAAAAAAAAAAADCAEAAIQAAAACE=</HashCode>
+      <FileName>KonzoleVstupy\ZamestnanciKonzole.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.KonzoleVstupy.ZvirataKonzole" Collapsed="true">
+    <Position X="9.25" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAggAAACAAAAAAgAAAAAAAAAAAgAAAAAAEAA=</HashCode>
+      <FileName>KonzoleVstupy\ZvirataKonzole.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.SpravcePokladny" Collapsed="true">
+    <Position X="0.5" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAgBIAAAAAAAAAAAAAACgABAAAABAABAAAAAAA=</HashCode>
+      <FileName>Logika\SpravcePokladny.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.SpravceSkladu" Collapsed="true">
+    <Position X="2.25" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABgBAAEQACAAAgAAgAAAgAAAAAAAAARSAAAIAA=</HashCode>
+      <FileName>Logika\SpravceSkladu.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.SpravceZamestnancu" Collapsed="true">
+    <Position X="4" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAIAAAAAACAAAAAQhAAAgAAAABIggAASAAAMAA=</HashCode>
+      <FileName>Logika\SpravceZamestnancu.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.SpravceZvirat" Collapsed="true">
+    <Position X="5.75" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAACAAAAAAgAAAgAAAAAAggAACAAAEAA=</HashCode>
+      <FileName>Logika\SpravceZvirat.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.Statistiky" Collapsed="true">
+    <Position X="7.5" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAEAAIAAAAAAAAAAAAAAAAAQgAAAAAAAAAAAAAAACA=</HashCode>
+      <FileName>Logika\Statistiky.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.Transakce" Collapsed="true">
+    <Position X="14.5" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Logika\Transakce.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Logika.VypocetCenyVstupenky" Collapsed="true">
+    <Position X="2.25" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAEAAA=</HashCode>
+      <FileName>Logika\VypocetCenyVstupenky.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.HlavniMenu" Collapsed="true">
+    <Position X="11" Y="1.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ACAAEAAAIAAAADAQAAAAAAAAAgAAAEAEAAAAAAAgAAA=</HashCode>
+      <FileName>Menu\HlavniMenu.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.MenuPokladna" Collapsed="true">
+    <Position X="0.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAA=</HashCode>
+      <FileName>Menu\MenuPokladna.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.MenuSklad" Collapsed="true">
+    <Position X="2.25" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Menu\MenuSklad.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.MenuStatistiky" Collapsed="true">
+    <Position X="4" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAAAAAAAAAAAAAAAABAAAAAAAAAAAACAAAAAAAA=</HashCode>
+      <FileName>Menu\MenuStatistiky.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.MenuZamestnanci" Collapsed="true">
+    <Position X="5.75" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAAAAEAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Menu\MenuZamestnanci.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Menu.MenuZvirata" Collapsed="true">
+    <Position X="7.5" Y="2.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAEAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Menu\MenuZvirata.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Audity.AuditVypisy" Collapsed="true">
+    <Position X="2.25" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Vypisy\Audity\AuditVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Pokladna.PokladnaVypisy" Collapsed="true">
+    <Position X="11" Y="3.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAgAAAAQAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Vypisy\Pokladna\PokladnaVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Sklad.SkladVypisy" Collapsed="true">
+    <Position X="12.75" Y="4.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AACAAAAAAAAAAAQAAAAABAAAAAAAAAAAAAAgAAAAAAI=</HashCode>
+      <FileName>Vypisy\Sklad\SkladVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Statistiky.StatistikyVypisy" Collapsed="true">
+    <Position X="9.25" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAQAAEAAAAAAAAAAAAAI=</HashCode>
+      <FileName>Vypisy\Statistiky\StatistikyVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.System.TechnickyZaznamVypisy" Collapsed="true">
+    <Position X="12.75" Y="5.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Vypisy\System\TechnickyZaznamVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Zamestnanci.ZamestnanciVypisy" Collapsed="true">
+    <Position X="9.25" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAgCAAAAAAAAAAAAAAAAAAAEAAAAAAAAAA=</HashCode>
+      <FileName>Vypisy\Zamestnanci\ZamestnanciVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.ZpravyVypisy" Collapsed="true">
+    <Position X="7.5" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Vypisy\Zpravy\ZpravyVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Vypisy.Zvirata.ZvirataVypisy" Collapsed="true">
+    <Position X="12.75" Y="7.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAACAAEAAAAAAAAAAAAAAAAAAAAAgAAAAA=</HashCode>
+      <FileName>Vypisy\Zvirata\ZvirataVypisy.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Zaloha.ArchivacniSluzba" Collapsed="true">
+    <Position X="0.5" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAACAAgAAAAAAAIgAAAAIAAAAAAAABABA=</HashCode>
+      <FileName>Zaloha\ArchivacniSluzba.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Zaloha.AutomatickaZaloha" Collapsed="true" BaseTypeListCollapsed="true">
+    <Position X="5.75" Y="0.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>ATAEAAIAACQAAEAASAAAAAAAACBAIQAECBBAEAgAAAI=</HashCode>
+      <FileName>Zaloha\AutomatickaZaloha.cs</FileName>
+    </TypeIdentifier>
+    <Lollipop Position="0.2" Collapsed="true" />
+  </Class>
+  <Class Name="EvidenceZOOCviceniUpraveno2.Zaloha.ZalohovaciSluzba" Collapsed="true">
+    <Position X="4" Y="6.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAEJiAQIAAABAAAAAAAAAgAAhAAgAAAAAAAAAAACAA=</HashCode>
+      <FileName>Zaloha\ZalohovaciSluzba.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.KategoriePolozky" Collapsed="true">
+    <Position X="0.5" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>QAAQAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Enumy\KategoriePolozky.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.RodinnyStav" Collapsed="true">
+    <Position X="2.25" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAIAAAAAIAAAAAAAAAAAIgAAAAAAAAAAAAA=</HashCode>
+      <FileName>Enumy\RodinnyStav.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.TypAkce" Collapsed="true">
+    <Position X="4" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAABAAAQAAA=</HashCode>
+      <FileName>Enumy\TypAkce.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.TypVstupenky" Collapsed="true">
+    <Position X="5.75" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>BESAAAAAAAAAAAAAAAAQAAAAAAAAAAAIAAAAAAAQAAA=</HashCode>
+      <FileName>Enumy\TypVstupenky.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.TypZpravy" Collapsed="true">
+    <Position X="7.5" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAQBAAAAAAAAAA=</HashCode>
+      <FileName>Enumy\TypZpravy.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.UrovenLogu" Collapsed="true">
+    <Position X="9.25" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAIEAAAAAAAAAAAAAAEAAAAA=</HashCode>
+      <FileName>Enumy\UrovenLogu.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Enum Name="EvidenceZOOCviceniUpraveno2.Enumy.ZdravotniStav" Collapsed="true">
+    <Position X="11" Y="9.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAABAEAAAAAAAiAAAAAAAQAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Enumy\ZdravotniStav.cs</FileName>
+    </TypeIdentifier>
+  </Enum>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>
